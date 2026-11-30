@@ -1,0 +1,382 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Bell,
+  ChevronRight,
+  User,
+  Edit3,
+  Send,
+  MessageSquare,
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  Check,
+  X,
+} from 'lucide-react';
+import { initialJadwal } from '../data/mockData';
+import PosyanduIllustration from '../components/PosyanduIllustration';
+
+const BULAN_SINGKAT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+export default function DasborWarga() {
+  const [toast, setToast] = useState('');
+
+  // State Data Diri Warga
+  const [profil, setProfil] = useState({
+    nama_lengkap: 'Ibu Rina',
+    no_telepon: '',
+    email: 'rina@example.test',
+    alamat: 'Desa Sukamaju, RT 03/RW 02',
+  });
+  const [isEditingProfil, setIsEditingProfil] = useState(false);
+  const [formProfil, setFormProfil] = useState(profil);
+
+  // State Form & Riwayat Keluhan
+  const [keluhanForm, setKeluhanForm] = useState({
+    judul_keluhan: '',
+    isi_keluhan: '',
+  });
+  const [keluhanError, setKeluhanError] = useState('');
+  const [riwayatKeluhan, setRiwayatKeluhan] = useState([]);
+
+  // Ambil 4 jadwal terbaru yang berstatus terjadwal
+  const notifikasiJadwal = [...initialJadwal]
+    .filter((j) => j.status === 'terjadwal')
+    .sort((a, b) => new Date(b.tanggal_kegiatan) - new Date(a.tanggal_kegiatan))
+    .slice(0, 4);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3000);
+  };
+
+  const formatTanggal = (dateStr) => {
+    const d = new Date(dateStr);
+    return `${d.getDate()} ${BULAN_SINGKAT[d.getMonth()]} ${d.getFullYear()}`;
+  };
+
+  const handleSimpanProfil = (e) => {
+    e.preventDefault();
+    setProfil(formProfil);
+    setIsEditingProfil(false);
+    showToast('Data diri berhasil diperbarui.');
+  };
+
+  const handleKirimKeluhan = (e) => {
+    e.preventDefault();
+    setKeluhanError('');
+
+    if (!keluhanForm.judul_keluhan.trim() || !keluhanForm.isi_keluhan.trim()) {
+      setKeluhanError('Judul dan isi keluhan wajib diisi.');
+      return;
+    }
+
+    const keluhanBaru = {
+      id: Date.now(),
+      judul_keluhan: keluhanForm.judul_keluhan.trim(),
+      isi_keluhan: keluhanForm.isi_keluhan.trim(),
+      status: 'baru',
+      tanggal: formatTanggal(new Date().toISOString()),
+    };
+
+    setRiwayatKeluhan((prev) => [keluhanBaru, ...prev]);
+    setKeluhanForm({ judul_keluhan: '', isi_keluhan: '' });
+    showToast('Keluhan berhasil dikirim ke kader Posyandu.');
+  };
+
+  return (
+    <div className="space-y-6">
+      {toast && (
+        <div className="fixed top-5 right-5 z-50 bg-emerald-700 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium">
+          <CheckCircle2 size={18} />
+          <span>{toast}</span>
+        </div>
+      )}
+
+      {/* Header Sambutan */}
+      {/* Banner Sambutan Warga */}
+<div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0C4A46] via-[#0E6A61] to-[#0D8273] text-white p-7 sm:p-8 shadow-sm">
+  <div className="relative z-10 max-w-xl">
+    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wider uppercase">
+      <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
+      Ruang Kerja Warga
+    </span>
+    <h2 className="text-2xl sm:text-3xl font-bold mt-3">
+      Selamat datang, {profil.nama_lengkap}!
+    </h2>
+    <p className="text-sm text-teal-100 mt-2 leading-relaxed">
+      Lihat jadwal terbaru, kelola data diri, dan sampaikan keluhan kepada
+      kader Posyandu.
+    </p>
+  </div>
+  <PosyanduIllustration className="hidden md:block absolute right-2 -top-6 w-64 opacity-95" />
+</div>
+
+      {/* Baris Atas: Notifikasi & Data Diri */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* Kartu Notifikasi Jadwal */}
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <Bell size={18} />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Notifikasi</h3>
+                <p className="text-xs text-slate-500">
+                  Informasi jadwal terbaru dari kader
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/warga/jadwal"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
+            >
+              <span>Semua jadwal</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {notifikasiJadwal.map((item) => (
+              <Link
+                key={item.id}
+                to="/warga/jadwal"
+                className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 transition-colors"
+              >
+                <div>
+                  <p className="text-sm font-semibold text-slate-800">
+                    {item.nama_kegiatan}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {formatTanggal(item.tanggal_kegiatan)} · {item.lokasi}
+                  </p>
+                </div>
+                <ChevronRight size={16} className="text-slate-400 shrink-0" />
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Kartu Data Diri */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <User size={18} />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">Data diri</h3>
+            </div>
+            {!isEditingProfil && (
+              <button
+                onClick={() => {
+                  setFormProfil(profil);
+                  setIsEditingProfil(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Edit3 size={14} />
+                <span>Ubah data</span>
+              </button>
+            )}
+          </div>
+
+          {isEditingProfil ? (
+            <form onSubmit={handleSimpanProfil} className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Nama lengkap
+                </label>
+                <input
+                  type="text"
+                  value={formProfil.nama_lengkap}
+                  onChange={(e) =>
+                    setFormProfil({ ...formProfil, nama_lengkap: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Nomor telepon
+                </label>
+                <input
+                  type="text"
+                  value={formProfil.no_telepon}
+                  onChange={(e) =>
+                    setFormProfil({ ...formProfil, no_telepon: e.target.value })
+                  }
+                  placeholder="Contoh: 08123456789"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Alamat
+                </label>
+                <input
+                  type="text"
+                  value={formProfil.alamat}
+                  onChange={(e) =>
+                    setFormProfil({ ...formProfil, alamat: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditingProfil(false)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  <X size={14} />
+                  <span>Batal</span>
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
+                >
+                  <Check size={14} />
+                  <span>Simpan</span>
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-xs text-slate-400">Nama lengkap</p>
+                <p className="font-semibold text-slate-800 mt-0.5">
+                  {profil.nama_lengkap}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-400">Nomor telepon</p>
+                <p className="font-medium text-slate-700 mt-0.5">
+                  {profil.no_telepon || (
+                    <span className="text-slate-400 italic">Belum diisi</span>
+                  )}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-400">Alamat email</p>
+                <p className="font-medium text-slate-700 mt-0.5">{profil.email}</p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-400">Alamat</p>
+                <p className="font-medium text-slate-700 mt-0.5">{profil.alamat}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Baris Bawah: Form Keluhan & Riwayat Keluhan */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* Form Sampaikan Keluhan */}
+        <form
+          onSubmit={handleKirimKeluhan}
+          className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4"
+        >
+          <div className="border-b border-slate-100 pb-3">
+            <h3 className="text-base font-bold text-slate-900">Sampaikan keluhan</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Pesan ini hanya dapat dilihat oleh Anda dan petugas yang berwenang.
+            </p>
+          </div>
+
+          {keluhanError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{keluhanError}</span>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              Judul keluhan
+            </label>
+            <input
+              type="text"
+              value={keluhanForm.judul_keluhan}
+              onChange={(e) =>
+                setKeluhanForm({ ...keluhanForm, judul_keluhan: e.target.value })
+              }
+              placeholder="Contoh: Pertanyaan tentang jadwal imunisasi"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              Isi keluhan
+            </label>
+            <textarea
+              rows="3"
+              value={keluhanForm.isi_keluhan}
+              onChange={(e) =>
+                setKeluhanForm({ ...keluhanForm, isi_keluhan: e.target.value })
+              }
+              placeholder="Tuliskan keluhan atau pertanyaan Anda"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+          >
+            <Send size={15} />
+            <span>Kirim keluhan</span>
+          </button>
+        </form>
+
+        {/* Riwayat Keluhan */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <div className="border-b border-slate-100 pb-3">
+            <h3 className="text-base font-bold text-slate-900">Riwayat keluhan</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Pesan yang sudah Anda sampaikan kepada kader.
+            </p>
+          </div>
+
+          {riwayatKeluhan.length === 0 ? (
+            <div className="py-10 text-center">
+              <div className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <MessageSquare size={20} />
+              </div>
+              <p className="text-sm font-semibold text-slate-700">Belum ada keluhan</p>
+              <p className="text-xs text-slate-500 mt-1">
+                Pesan yang telah dikirim akan muncul di sini.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {riwayatKeluhan.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-slate-900">
+                      {item.judul_keluhan}
+                    </p>
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">
+                      Baru
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {item.isi_keluhan}
+                  </p>
+                  <p className="text-[11px] text-slate-400 pt-1">{item.tanggal}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
