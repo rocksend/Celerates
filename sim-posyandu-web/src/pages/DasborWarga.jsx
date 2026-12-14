@@ -102,14 +102,14 @@ export default function DasborWarga() {
         <div className="relative z-10 max-w-xl">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wider uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
-            Ruang Kerja Warga
+            Layanan Warga
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold mt-3">
             Selamat datang, {profil.nama_lengkap}!
           </h2>
           <p className="text-sm text-teal-100 mt-2 leading-relaxed">
-            Lihat jadwal terbaru, kelola data diri, dan sampaikan keluhan kepada
-            kader Posyandu.
+            Pantau jadwal pelayanan Posyandu, perbarui data diri, serta
+            sampaikan pertanyaan atau keluhan kepada kader.
           </p>
         </div>
         <PosyanduIllustration className="hidden md:block absolute right-2 -top-6 w-64 opacity-95" />
@@ -252,30 +252,52 @@ export default function DasborWarga() {
               </div>
             </form>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm flex-1">
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Nama lengkap</p>
-                <p className="font-semibold text-slate-800 mt-1">
-                  {profil.nama_lengkap}
-                </p>
-              </div>
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Nomor telepon</p>
-                <p className="font-medium text-slate-700 mt-1">
-                  {profil.no_telepon || (
-                    <span className="text-slate-400 italic">Belum diisi</span>
-                  )}
-                </p>
-              </div>
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Alamat email</p>
-                <p className="font-medium text-slate-700 mt-1 break-all">{profil.email}</p>
-              </div>
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Alamat</p>
-                <p className="font-medium text-slate-700 mt-1">{profil.alamat}</p>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-4 text-sm flex-1">
+
+            {/* Nama Lengkap */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Nama lengkap
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
+                {profil.nama_lengkap}
+              </p>
             </div>
+
+            {/* Nomor Telepon */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Nomor telepon
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
+                {profil.no_telepon || (
+                  <span className="text-slate-400 font-normal italic">
+                    Belum diisi
+                  </span>
+                )}
+              </p>
+            </div>
+
+            {/* Alamat Email */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Alamat email
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-all">
+                {profil.email}
+              </p>
+            </div>
+
+            {/* Alamat Domisili */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Alamat
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
+                {profil.alamat}
+              </p>
+            </div>
+          </div>
           )}
         </div>
       </div>

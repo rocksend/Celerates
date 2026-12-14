@@ -22,6 +22,7 @@ export default function GrafikPemeriksaanBalita({
   bulanAktif,
   tahunAktif,
   bulanLabel,
+  modeLaporan = false,
 }) {
   const [metrik, setMetrik] = useState('bb'); // 'bb' | 'tb'
   const [scope, setScope] = useState('bulan'); // 'bulan' | 'semua'
@@ -34,7 +35,10 @@ export default function GrafikPemeriksaanBalita({
     });
   }, [pemeriksaanList, bulanAktif, tahunAktif]);
 
-  const dataTampil = scope === 'bulan' ? dataBulanIni : pemeriksaanList;
+  const dataTampil =
+  modeLaporan || scope === 'bulan'
+    ? dataBulanIni
+    : pemeriksaanList;
 
   const stats = useMemo(() => {
     if (dataTampil.length === 0) {
@@ -103,7 +107,10 @@ export default function GrafikPemeriksaanBalita({
       });
   }, [dataTampil.length, distribusiStatus, donutCircumference]);
 
-  const periodeText = scope === 'bulan' ? `${bulanLabel} ${tahunAktif}` : 'Semua Periode';
+  const periodeText =
+  modeLaporan || scope === 'bulan'
+    ? `${bulanLabel} ${tahunAktif}`
+    : 'Semua Periode';
 
   return (
     <section aria-label="Grafik Pemeriksaan Balita" className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
@@ -160,7 +167,7 @@ export default function GrafikPemeriksaanBalita({
             <p className="text-xs text-slate-500 mt-1 mb-4">
               Catat pemeriksaan balita atau tampilkan seluruh data yang tersimpan.
             </p>
-            {pemeriksaanList.length > 0 && (
+            {!modeLaporan && pemeriksaanList.length > 0 && (
               <button
                 type="button"
                 onClick={() => setScope('semua')}
@@ -200,6 +207,7 @@ export default function GrafikPemeriksaanBalita({
                   <span className="text-slate-500">
                     Arahkan kursor ke batang grafik untuk melihat detail balita.
                   </span>
+                  {!modeLaporan && (
                   <button
                     type="button"
                     onClick={() => setScope(scope === 'bulan' ? 'semua' : 'bulan')}
@@ -207,6 +215,7 @@ export default function GrafikPemeriksaanBalita({
                   >
                     {scope === 'bulan' ? 'Lihat semua periode' : 'Filter bulan aktif'}
                   </button>
+                )}
                 </>
               )}
             </div>
@@ -306,6 +315,7 @@ export default function GrafikPemeriksaanBalita({
             </div>
           </div>
 
+         {!modeLaporan && (
           <Link
             to="/kader/pemeriksaan"
             className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 shrink-0"
@@ -313,6 +323,7 @@ export default function GrafikPemeriksaanBalita({
             <span>Catat baru</span>
             <ArrowRight size={14} />
           </Link>
+        )}
         </div>
 
         <div className="flex-1 flex flex-col sm:flex-row items-center gap-6 py-2">
@@ -393,12 +404,14 @@ export default function GrafikPemeriksaanBalita({
               'Seluruh balita pada periode ini berada dalam rentang status gizi normal.'
             )}
           </span>
-          <Link
-            to="/kader/laporan"
-            className="font-semibold underline underline-offset-2 shrink-0"
-          >
-            Lihat laporan
-          </Link>
+          {!modeLaporan && (
+            <Link
+              to="/kader/laporan"
+              className="font-semibold underline underline-offset-2 shrink-0"
+            >
+              Lihat laporan
+            </Link>
+          )}
         </div>
       </div>
     </section>

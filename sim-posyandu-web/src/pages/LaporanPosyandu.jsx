@@ -8,6 +8,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { initialJadwal, getPemeriksaanList } from '../data/mockData';
+import GrafikPemeriksaanBalita from '../components/GrafikPemeriksaanBalita';
 
 const BULAN_ID = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -166,7 +167,15 @@ export default function LaporanPosyandu() {
           </button>
         </div>
       </div>
-
+      {/* Grafik Pemeriksaan dan Distribusi Status Gizi */}
+      <GrafikPemeriksaanBalita
+        key={`${tahunAktif}-${bulanAktif}`}
+        pemeriksaanList={pemeriksaanBulanIni}
+        bulanAktif={bulanAktif}
+        tahunAktif={tahunAktif}
+        bulanLabel={BULAN_ID[bulanAktif]}
+        modeLaporan
+      />
       {/* Tabel Catatan Kesehatan Balita */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div className="p-6 border-b border-slate-100">
