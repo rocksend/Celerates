@@ -12,8 +12,9 @@ import {
   Info,
   AlertCircle,
 } from 'lucide-react';
-import { initialJadwal } from '../data/mockData';
+import { initialJadwal, getPemeriksaanList } from '../data/mockData';
 import PosyanduIllustration from '../components/PosyanduIllustration';
+import GrafikPemeriksaanBalita from '../components/GrafikPemeriksaanBalita';
 
 const BULAN_ID = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -27,6 +28,7 @@ const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 
 export default function JadwalKader() {
   const [jadwalList, setJadwalList] = useState(initialJadwal);
+  const [pemeriksaanList] = useState(() => getPemeriksaanList());
   const [bulanAktif, setBulanAktif] = useState(10); // 10 = November
   const [tahunAktif, setTahunAktif] = useState(2026);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -148,7 +150,7 @@ export default function JadwalKader() {
       )}
 
       {/* Banner Sambutan Kader */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0C4A46] via-[#0E6A61] to-[#0D8273] text-white p-7 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0C4A46] via-[#0E6A61] to-[#0D8273] text-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="relative z-10 max-w-xl">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wider uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
@@ -179,9 +181,9 @@ export default function JadwalKader() {
       </div>
 
       {/* 3 Kartu Ringkasan */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex items-center gap-4 h-full">
+          <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
             <Calendar size={22} />
           </div>
           <div>
@@ -193,8 +195,8 @@ export default function JadwalKader() {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex items-center gap-4 h-full">
+          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
             <Clock size={22} />
           </div>
           <div>
@@ -204,8 +206,8 @@ export default function JadwalKader() {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex items-center gap-4 h-full">
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <CheckCircle2 size={22} />
           </div>
           <div>
@@ -218,7 +220,7 @@ export default function JadwalKader() {
 
       {/* Tabel Daftar Jadwal */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-base font-bold text-slate-900">Jadwal Posyandu</h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -351,8 +353,16 @@ export default function JadwalKader() {
         )}
       </div>
 
+      {/* Grafik Pemeriksaan Balita */}
+      <GrafikPemeriksaanBalita
+        pemeriksaanList={pemeriksaanList}
+        bulanAktif={bulanAktif}
+        tahunAktif={tahunAktif}
+        bulanLabel={BULAN_ID[bulanAktif]}
+      />
+
       {/* Banner Pengingat Buku KIA */}
-      <div className="bg-teal-50/70 border border-teal-100 rounded-2xl p-4 flex items-center gap-3 text-sm text-teal-900">
+      <div className="bg-teal-50/70 border border-teal-100 rounded-2xl p-6 flex items-center gap-3 text-sm text-teal-900">
         <Info size={18} className="text-teal-700 shrink-0" />
         <p>
           <span className="font-semibold">Pengingat Buku KIA.</span> Ingatkan warga untuk

@@ -98,28 +98,28 @@ export default function DasborWarga() {
 
       {/* Header Sambutan */}
       {/* Banner Sambutan Warga */}
-<div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0C4A46] via-[#0E6A61] to-[#0D8273] text-white p-7 sm:p-8 shadow-sm">
-  <div className="relative z-10 max-w-xl">
-    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wider uppercase">
-      <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
-      Ruang Kerja Warga
-    </span>
-    <h2 className="text-2xl sm:text-3xl font-bold mt-3">
-      Selamat datang, {profil.nama_lengkap}!
-    </h2>
-    <p className="text-sm text-teal-100 mt-2 leading-relaxed">
-      Lihat jadwal terbaru, kelola data diri, dan sampaikan keluhan kepada
-      kader Posyandu.
-    </p>
-  </div>
-  <PosyanduIllustration className="hidden md:block absolute right-2 -top-6 w-64 opacity-95" />
-</div>
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0C4A46] via-[#0E6A61] to-[#0D8273] text-white p-6 shadow-sm">
+        <div className="relative z-10 max-w-xl">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wider uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
+            Ruang Kerja Warga
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold mt-3">
+            Selamat datang, {profil.nama_lengkap}!
+          </h2>
+          <p className="text-sm text-teal-100 mt-2 leading-relaxed">
+            Lihat jadwal terbaru, kelola data diri, dan sampaikan keluhan kepada
+            kader Posyandu.
+          </p>
+        </div>
+        <PosyanduIllustration className="hidden md:block absolute right-2 -top-6 w-64 opacity-95" />
+      </div>
 
       {/* Baris Atas: Notifikasi & Data Diri */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* Kartu Notifikasi Jadwal */}
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col h-full">
+          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
                 <Bell size={18} />
@@ -140,12 +140,12 @@ export default function DasborWarga() {
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between">
             {notifikasiJadwal.map((item) => (
               <Link
                 key={item.id}
                 to="/warga/jadwal"
-                className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 transition-colors"
+                className="px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
               >
                 <div>
                   <p className="text-sm font-semibold text-slate-800">
@@ -162,13 +162,18 @@ export default function DasborWarga() {
         </div>
 
         {/* Kartu Data Diri */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-5 h-full">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
                 <User size={18} />
               </div>
-              <h3 className="text-base font-bold text-slate-900">Data diri</h3>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Data diri</h3>
+                <p className="text-xs text-slate-500">
+                  Informasi kontak dan domisili warga
+                </p>
+              </div>
             </div>
             {!isEditingProfil && (
               <button
@@ -185,46 +190,48 @@ export default function DasborWarga() {
           </div>
 
           {isEditingProfil ? (
-            <form onSubmit={handleSimpanProfil} className="space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Nama lengkap
-                </label>
-                <input
-                  type="text"
-                  value={formProfil.nama_lengkap}
-                  onChange={(e) =>
-                    setFormProfil({ ...formProfil, nama_lengkap: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Nomor telepon
-                </label>
-                <input
-                  type="text"
-                  value={formProfil.no_telepon}
-                  onChange={(e) =>
-                    setFormProfil({ ...formProfil, no_telepon: e.target.value })
-                  }
-                  placeholder="Contoh: 08123456789"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Alamat
-                </label>
-                <input
-                  type="text"
-                  value={formProfil.alamat}
-                  onChange={(e) =>
-                    setFormProfil({ ...formProfil, alamat: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
-                />
+            <form onSubmit={handleSimpanProfil} className="space-y-3 flex-1 flex flex-col justify-between">
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Nama lengkap
+                  </label>
+                  <input
+                    type="text"
+                    value={formProfil.nama_lengkap}
+                    onChange={(e) =>
+                      setFormProfil({ ...formProfil, nama_lengkap: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Nomor telepon
+                  </label>
+                  <input
+                    type="text"
+                    value={formProfil.no_telepon}
+                    onChange={(e) =>
+                      setFormProfil({ ...formProfil, no_telepon: e.target.value })
+                    }
+                    placeholder="Contoh: 08123456789"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Alamat
+                  </label>
+                  <input
+                    type="text"
+                    value={formProfil.alamat}
+                    onChange={(e) =>
+                      setFormProfil({ ...formProfil, alamat: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  />
+                </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -245,28 +252,28 @@ export default function DasborWarga() {
               </div>
             </form>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm flex-1">
+              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
                 <p className="text-xs text-slate-400">Nama lengkap</p>
-                <p className="font-semibold text-slate-800 mt-0.5">
+                <p className="font-semibold text-slate-800 mt-1">
                   {profil.nama_lengkap}
                 </p>
               </div>
-              <div>
+              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
                 <p className="text-xs text-slate-400">Nomor telepon</p>
-                <p className="font-medium text-slate-700 mt-0.5">
+                <p className="font-medium text-slate-700 mt-1">
                   {profil.no_telepon || (
                     <span className="text-slate-400 italic">Belum diisi</span>
                   )}
                 </p>
               </div>
-              <div>
+              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
                 <p className="text-xs text-slate-400">Alamat email</p>
-                <p className="font-medium text-slate-700 mt-0.5">{profil.email}</p>
+                <p className="font-medium text-slate-700 mt-1 break-all">{profil.email}</p>
               </div>
-              <div>
+              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
                 <p className="text-xs text-slate-400">Alamat</p>
-                <p className="font-medium text-slate-700 mt-0.5">{profil.alamat}</p>
+                <p className="font-medium text-slate-700 mt-1">{profil.alamat}</p>
               </div>
             </div>
           )}
@@ -274,68 +281,72 @@ export default function DasborWarga() {
       </div>
 
       {/* Baris Bawah: Form Keluhan & Riwayat Keluhan */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* Form Sampaikan Keluhan */}
         <form
           onSubmit={handleKirimKeluhan}
-          className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4"
+          className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-4 h-full"
         >
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-base font-bold text-slate-900">Sampaikan keluhan</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Pesan ini hanya dapat dilihat oleh Anda dan petugas yang berwenang.
-            </p>
-          </div>
-
-          {keluhanError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-              <AlertCircle size={16} className="shrink-0" />
-              <span>{keluhanError}</span>
+          <div className="space-y-4">
+            <div className="border-b border-slate-100 pb-4">
+              <h3 className="text-base font-bold text-slate-900">Sampaikan keluhan</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Pesan ini hanya dapat dilihat oleh Anda dan petugas yang berwenang.
+              </p>
             </div>
-          )}
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Judul keluhan
-            </label>
-            <input
-              type="text"
-              value={keluhanForm.judul_keluhan}
-              onChange={(e) =>
-                setKeluhanForm({ ...keluhanForm, judul_keluhan: e.target.value })
-              }
-              placeholder="Contoh: Pertanyaan tentang jadwal imunisasi"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
-            />
+            {keluhanError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                <AlertCircle size={16} className="shrink-0" />
+                <span>{keluhanError}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Judul keluhan
+              </label>
+              <input
+                type="text"
+                value={keluhanForm.judul_keluhan}
+                onChange={(e) =>
+                  setKeluhanForm({ ...keluhanForm, judul_keluhan: e.target.value })
+                }
+                placeholder="Contoh: Pertanyaan tentang jadwal imunisasi"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Isi keluhan
+              </label>
+              <textarea
+                rows="3"
+                value={keluhanForm.isi_keluhan}
+                onChange={(e) =>
+                  setKeluhanForm({ ...keluhanForm, isi_keluhan: e.target.value })
+                }
+                placeholder="Tuliskan keluhan atau pertanyaan Anda"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Isi keluhan
-            </label>
-            <textarea
-              rows="3"
-              value={keluhanForm.isi_keluhan}
-              onChange={(e) =>
-                setKeluhanForm({ ...keluhanForm, isi_keluhan: e.target.value })
-              }
-              placeholder="Tuliskan keluhan atau pertanyaan Anda"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
-            />
+          <div className="pt-1">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+            >
+              <Send size={15} />
+              <span>Kirim keluhan</span>
+            </button>
           </div>
-
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
-          >
-            <Send size={15} />
-            <span>Kirim keluhan</span>
-          </button>
         </form>
 
         {/* Riwayat Keluhan */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-          <div className="border-b border-slate-100 pb-3">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 h-full">
+          <div className="border-b border-slate-100 pb-4">
             <h3 className="text-base font-bold text-slate-900">Riwayat keluhan</h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Pesan yang sudah Anda sampaikan kepada kader.
@@ -343,8 +354,8 @@ export default function DasborWarga() {
           </div>
 
           {riwayatKeluhan.length === 0 ? (
-            <div className="py-10 text-center">
-              <div className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <div className="flex-1 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-6 text-center flex flex-col items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mx-auto mb-3">
                 <MessageSquare size={20} />
               </div>
               <p className="text-sm font-semibold text-slate-700">Belum ada keluhan</p>
@@ -353,7 +364,7 @@ export default function DasborWarga() {
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3 flex-1">
               {riwayatKeluhan.map((item) => (
                 <div
                   key={item.id}

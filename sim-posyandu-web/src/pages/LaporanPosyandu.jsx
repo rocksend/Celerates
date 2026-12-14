@@ -7,7 +7,7 @@ import {
   Info,
   ClipboardList,
 } from 'lucide-react';
-import { initialJadwal, initialPemeriksaan } from '../data/mockData';
+import { initialJadwal, getPemeriksaanList } from '../data/mockData';
 
 const BULAN_ID = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -27,7 +27,7 @@ export default function LaporanPosyandu() {
     return d.getMonth() === bulanAktif && d.getFullYear() === tahunAktif;
   });
 
-  const pemeriksaanBulanIni = initialPemeriksaan.filter((item) => {
+  const pemeriksaanBulanIni = getPemeriksaanList().filter((item) => {
     const d = new Date(item.tanggal_pemeriksaan);
     return d.getMonth() === bulanAktif && d.getFullYear() === tahunAktif;
   });
@@ -107,7 +107,7 @@ export default function LaporanPosyandu() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Laporan Posyandu</h2>
           <p className="text-sm text-slate-500 mt-1">
@@ -136,7 +136,7 @@ export default function LaporanPosyandu() {
       </div>
 
       {/* Periode & Ringkasan Bulanan */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             Ringkasan bulanan
@@ -169,7 +169,7 @@ export default function LaporanPosyandu() {
 
       {/* Tabel Catatan Kesehatan Balita */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100">
+        <div className="p-6 border-b border-slate-100">
           <h3 className="text-base font-bold text-slate-900">
             Catatan kesehatan balita
           </h3>
@@ -235,7 +235,7 @@ export default function LaporanPosyandu() {
       </div>
 
       {/* Disclaimer Standar WHO */}
-      <div className="bg-teal-50/70 border border-teal-100 rounded-2xl p-4 flex items-start gap-3 text-xs text-teal-900 leading-relaxed">
+      <div className="bg-teal-50/70 border border-teal-100 rounded-2xl p-6 flex items-start gap-3 text-xs text-teal-900 leading-relaxed">
         <Info size={16} className="text-teal-700 shrink-0 mt-0.5" />
         <p>
           Hasil ini adalah skrining awal berdasarkan standar WHO (BB/PB atau BB/TB), bukan

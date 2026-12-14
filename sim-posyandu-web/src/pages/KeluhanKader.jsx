@@ -17,7 +17,7 @@ export default function KeluhanKader() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="bg-white border border-slate-200 rounded-2xl p-6">
         <h2 className="text-2xl font-bold text-slate-900">Keluhan Warga</h2>
         <p className="text-sm text-slate-500 mt-1">
           Tinjau pesan yang dikirim oleh warga Posyandu Melati.
@@ -25,7 +25,7 @@ export default function KeluhanKader() {
       </div>
 
       {keluhanList.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-14 text-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
           <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
             <MessageSquare size={22} />
           </div>
@@ -35,11 +35,11 @@ export default function KeluhanKader() {
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-6">
           {keluhanList.map((item) => (
             <div
               key={item.id}
-              className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">

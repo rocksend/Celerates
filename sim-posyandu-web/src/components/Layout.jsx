@@ -134,7 +134,7 @@ const userInfo = {
       {/* AREA KONTEN UTAMA */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
+        <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
           <div className="text-sm text-slate-500">
             <span className="font-medium text-slate-800">
               {role === 'kader' ? 'Dasbor Kader' : 'Dasbor Warga'}
@@ -149,12 +149,12 @@ const userInfo = {
         </header>
 
         {/* Isi Halaman (berubah sesuai route) */}
-        <main className="flex-1 p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-6 w-full">
           <Outlet />
         </main>
 
         {/* Footer */}
-        <footer className="px-8 py-4 border-t border-slate-200 bg-white text-xs text-slate-400 flex justify-between">
+        <footer className="px-6 py-4 border-t border-slate-200 bg-white text-xs text-slate-400 flex justify-between">
           <span>SIM-Posyandu · Pencatatan pelayanan ibu dan anak</span>
           <span>Posyandu Melati, Desa Sukamaju</span>
         </footer>

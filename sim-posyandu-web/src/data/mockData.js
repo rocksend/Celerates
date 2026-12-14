@@ -95,3 +95,27 @@ export const initialPemeriksaan = [
 ];
 
 export const initialKeluhan = [];
+
+const PEMERIKSAAN_STORAGE_KEY = 'sim_posyandu_pemeriksaan';
+
+export function getPemeriksaanList() {
+  try {
+    const saved = localStorage.getItem(PEMERIKSAAN_STORAGE_KEY);
+    if (!saved) return initialPemeriksaan;
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : initialPemeriksaan;
+  } catch {
+    return initialPemeriksaan;
+  }
+}
+
+export function addPemeriksaanItem(item) {
+  const current = getPemeriksaanList();
+  const updated = [item, ...current];
+  try {
+    localStorage.setItem(PEMERIKSAAN_STORAGE_KEY, JSON.stringify(updated));
+  } catch {
+    // Abaikan jika storage penuh/tidak tersedia
+  }
+  return updated;
+}

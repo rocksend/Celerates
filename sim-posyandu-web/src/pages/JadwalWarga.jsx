@@ -53,7 +53,7 @@ export default function JadwalWarga() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
+      <div className="bg-white border border-slate-200 rounded-2xl p-6">
         <h2 className="text-2xl font-bold text-slate-900">Jadwal Posyandu</h2>
         <p className="text-sm text-slate-500 mt-1">
           Lihat tanggal, waktu, dan lokasi setiap kegiatan Posyandu.
@@ -62,7 +62,7 @@ export default function JadwalWarga() {
 
       {/* Tabel Jadwal */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-base font-bold text-slate-900">Kegiatan bulan ini</h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -167,7 +167,7 @@ export default function JadwalWarga() {
       </div>
 
       {/* Pengingat Buku KIA */}
-      <div className="bg-teal-50/70 border border-teal-100 rounded-2xl p-4 flex items-center gap-3 text-sm text-teal-900">
+      <div className="bg-teal-50/70 border border-teal-100 rounded-2xl p-6 flex items-center gap-3 text-sm text-teal-900">
         <Info size={18} className="text-teal-700 shrink-0" />
         <p>
           <span className="font-semibold">Pengingat Buku KIA.</span> Bawa Buku KIA saat
