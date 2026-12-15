@@ -7,6 +7,7 @@ export default function Register() {
   const [form, setForm] = useState({
     nama: '',
     email: '',
+    NIK: '',
     password: '',
     confirmPassword: '',
   });
@@ -26,6 +27,10 @@ export default function Register() {
     if (!form.nama.trim() || !form.email.trim() || !form.password) {
       setError('Semua kolom wajib diisi.');
       return;
+    }
+    if (!/^\d{16}$/.test(form.nik)) {
+    setError('NIK harus terdiri dari 16 digit angka.');
+    return;
     }
     if (form.password.length < 8) {
       setError('Kata sandi minimal 8 karakter.');
@@ -124,7 +129,37 @@ export default function Register() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               />
             </div>
+            {/* Nomor Induk Kependudukan */}
+            <div>
+              <label
+                htmlFor="nik"
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
+                Nomor Induk Kependudukan (NIK)
+              </label>
 
+              <input
+                id="nik"
+                type="text"
+                name="nik"
+                inputMode="numeric"
+                maxLength={16}
+                value={form.nik}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    nik: e.target.value.replace(/\D/g, '').slice(0, 16),
+                  }))
+                }
+                placeholder="Masukkan 16 digit NIK"
+                required
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+              />
+
+              <p className="text-xs text-slate-400 mt-1">
+                Masukkan NIK sesuai KTP atau Kartu Keluarga.
+              </p>
+            </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Alamat email

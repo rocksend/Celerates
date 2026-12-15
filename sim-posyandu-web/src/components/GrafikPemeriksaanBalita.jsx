@@ -5,7 +5,7 @@ import { BarChart3, Activity, ArrowRight, Stethoscope } from 'lucide-react';
 const STATUS_CONFIG = [
   { key: 'Normal', color: '#0f766e', badgeBg: 'bg-teal-50 text-teal-700', barClass: 'bg-teal-700', dotClass: 'bg-teal-700' },
   { key: 'Gizi kurang', color: '#f59e0b', badgeBg: 'bg-amber-50 text-amber-700', barClass: 'bg-amber-500', dotClass: 'bg-amber-500' },
-  { key: 'Gizi buruk', color: '#e11d48', badgeBg: 'bg-rose-50 text-rose-700', barClass: 'bg-rose-600', dotClass: 'bg-rose-600' },
+  { key: 'Malnutrisi', color: '#e11d48', badgeBg: 'bg-rose-50 text-rose-700', barClass: 'bg-rose-600', dotClass: 'bg-rose-600' },
   { key: 'Berisiko gizi lebih', color: '#fb923c', badgeBg: 'bg-orange-50 text-orange-700', barClass: 'bg-orange-400', dotClass: 'bg-orange-400' },
   { key: 'Gizi lebih', color: '#be123c', badgeBg: 'bg-rose-50 text-rose-800', barClass: 'bg-rose-700', dotClass: 'bg-rose-700' },
 ];

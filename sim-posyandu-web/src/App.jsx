@@ -9,6 +9,7 @@ import LaporanPosyandu from './pages/LaporanPosyandu';
 import KeluhanKader from './pages/KeluhanKader';
 import DasborWarga from './pages/DasborWarga';
 import JadwalWarga from './pages/JadwalWarga';
+import DataAnakWarga from './pages/DataAnakWarga';
 
 export default function App() {
   // Simpan sesi user di localStorage agar tidak hilang saat halaman di-refresh
@@ -73,6 +74,13 @@ export default function App() {
           }
         >
           <Route path="/warga/dasbor" element={<DasborWarga />} />
+          <Route path="/warga/jadwal" element={<JadwalWarga />} />
+          <Route path="/warga/dasbor" element={<DasborWarga />} />
+          <Route
+            path="/warga/data-anak"
+            element={<DataAnakWarga user={user} />}
+          />
+
           <Route path="/warga/jadwal" element={<JadwalWarga />} />
         </Route>
 

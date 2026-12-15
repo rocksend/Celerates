@@ -22,6 +22,7 @@ const initialForm = {
   posisi_pengukuran: '',
   berat_badan: '',
   tinggi_badan: '',
+  catatan_konsultasi: '',
 };
 
 export default function PemeriksaanBalita() {
@@ -282,7 +283,25 @@ export default function PemeriksaanBalita() {
               </div>
             </div>
           </div>
+          {/* Catatan Konsultasi Kader */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
+              Hasil konsultasi dengan kader
+            </label>
 
+            <textarea
+              name="catatan_konsultasi"
+              value={form.catatan_konsultasi}
+              onChange={handleChange}
+              rows={4}
+              placeholder="Tuliskan hasil konsultasi atau saran untuk orang tua balita..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 resize-y"
+            />
+
+            <p className="text-xs text-slate-400">
+              Catatan ini akan ditampilkan pada halaman Data Diri Anak milik warga.
+            </p>
+          </div>
           <div className="pt-2">
             <button
               type="submit"

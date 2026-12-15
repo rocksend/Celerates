@@ -60,7 +60,7 @@ export const initialPemeriksaan = [
     usia_bulan: 24,
     berat_badan: 7,
     tinggi_badan: 81,
-    status_gizi: 'Gizi buruk',
+    status_gizi: 'Malnutrisi',
   },
   {
     id: 3,
@@ -101,9 +101,23 @@ const PEMERIKSAAN_STORAGE_KEY = 'sim_posyandu_pemeriksaan';
 export function getPemeriksaanList() {
   try {
     const saved = localStorage.getItem(PEMERIKSAAN_STORAGE_KEY);
+
     if (!saved) return initialPemeriksaan;
+
     const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : initialPemeriksaan;
+
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return initialPemeriksaan;
+    }
+
+    return parsed.map((item) => ({
+      ...item,
+      status_gizi:
+        item.status_gizi === 'Gizi buruk'
+          ? 'Malnutrisi'
+          : item.status_gizi,
+    }));
+
   } catch {
     return initialPemeriksaan;
   }

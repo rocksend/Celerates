@@ -8,6 +8,7 @@ import {
   HeartPulse,
   LogOut,
   Repeat,
+  Baby
 } from 'lucide-react';
 
 export default function Layout({ user, onLogout }) {
@@ -21,9 +22,22 @@ export default function Layout({ user, onLogout }) {
   ];
 
   const wargaMenus = [
-    { name: 'Dasbor Warga', path: '/warga/dasbor', icon: LayoutDashboard },
-    { name: 'Jadwal Posyandu', path: '/warga/jadwal', icon: Calendar },
-  ];
+  {
+    name: 'Dasbor Warga',
+    path: '/warga/dasbor',
+    icon: LayoutDashboard,
+  },
+  {
+    name: 'Data Diri Anak',
+    path: '/warga/data-anak',
+    icon: Baby,
+  },
+  {
+    name: 'Jadwal Posyandu',
+    path: '/warga/jadwal',
+    icon: Calendar,
+  },
+];
 
   const role = user?.role || 'warga';
 const menus = role === 'kader' ? kaderMenus : wargaMenus;
