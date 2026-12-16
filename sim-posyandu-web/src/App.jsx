@@ -9,21 +9,52 @@ import LaporanPosyandu from './pages/LaporanPosyandu';
 import KeluhanKader from './pages/KeluhanKader';
 import DasborWarga from './pages/DasborWarga';
 import JadwalWarga from './pages/JadwalWarga';
+import DataAnakWarga from './pages/DataAnakWarga';
+
+function getInitials(name) {
+  const parts = String(name || 'U').trim().split(/\s+/);
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'U';
+}
+
+function normalizeUser(raw) {
+  if (!raw) return null;
+  const namaLengkap = raw.nama_lengkap || raw.nama || 'Pengguna';
+  return {
+    ...raw,
+    nama_lengkap: namaLengkap,
+    nama: namaLengkap,
+    initials: raw.initials || getInitials(namaLengkap),
+    subtitle:
+      raw.subtitle || (raw.role === 'kader' ? 'Kader Posyandu' : 'Warga'),
+  };
+}
 
 export default function App() {
   // Simpan sesi user di localStorage agar tidak hilang saat halaman di-refresh
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('sim_posyandu_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved =
+        localStorage.getItem('sim_posyandu_user') ||
+        localStorage.getItem('user');
+      return saved ? normalizeUser(JSON.parse(saved)) : null;
+    } catch {
+      return null;
+    }
   });
 
   const handleLogin = (userData) => {
-    localStorage.setItem('sim_posyandu_user', JSON.stringify(userData));
-    setUser(userData);
+    const normalized = normalizeUser(userData);
+    localStorage.setItem('sim_posyandu_user', JSON.stringify(normalized));
+    localStorage.setItem('user', JSON.stringify(normalized));
+    setUser(normalized);
   };
 
   const handleLogout = () => {
     localStorage.removeItem('sim_posyandu_user');
+    localStorage.removeItem('user');
     setUser(null);
   };
 
@@ -56,8 +87,11 @@ export default function App() {
             )
           }
         >
-          <Route path="/kader/jadwal" element={<JadwalKader />} />
-          <Route path="/kader/pemeriksaan" element={<PemeriksaanBalita />} />
+          <Route path="/kader/jadwal" element={<JadwalKader user={user} />} />
+          <Route
+            path="/kader/pemeriksaan"
+            element={<PemeriksaanBalita user={user} />}
+          />
           <Route path="/kader/laporan" element={<LaporanPosyandu />} />
           <Route path="/kader/keluhan" element={<KeluhanKader />} />
         </Route>
@@ -72,7 +106,14 @@ export default function App() {
             )
           }
         >
-          <Route path="/warga/dasbor" element={<DasborWarga />} />
+          <Route
+            path="/warga/dasbor"
+            element={<DasborWarga user={user} onUserUpdate={handleLogin} />}
+          />
+          <Route
+            path="/warga/data-anak"
+            element={<DataAnakWarga user={user} />}
+          />
           <Route path="/warga/jadwal" element={<JadwalWarga />} />
         </Route>
 

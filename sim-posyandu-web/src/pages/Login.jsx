@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { HeartPulse, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
+import { HeartPulse, ArrowRight, AlertCircle } from 'lucide-react';
 import PosyanduIllustration from '../components/PosyanduIllustration';
+import { api } from '../services/api';
+
 export default function Login({ onLogin }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -9,7 +11,7 @@ export default function Login({ onLogin }) {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -19,69 +21,55 @@ export default function Login({ onLogin }) {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
+    try {
+      const userData = await api.login({
+        email: email.trim(),
+        password,
+      });
+      onLogin(userData);
+      navigate(userData.role === 'kader' ? '/kader/jadwal' : '/warga/dasbor');
+    } catch (err) {
+      setError(err.message || 'Gagal masuk. Periksa kembali email dan kata sandi.');
+    } finally {
       setIsLoading(false);
-
-      // Simulasi cek role berdasarkan email (nanti diganti response dari Express.js)
-      if (email.toLowerCase() === 'kader@posyandu.id') {
-        onLogin({
-          nama: 'Ibu Sari',
-          email,
-          role: 'kader',
-          initials: 'IS',
-          subtitle: 'Kader Posyandu',
-        });
-        navigate('/kader/jadwal');
-      } else if (email.toLowerCase() === 'warga@posyandu.id') {
-        onLogin({
-          nama: 'Ibu Rina',
-          email,
-          role: 'warga',
-          initials: 'IR',
-          subtitle: 'Warga',
-        });
-        navigate('/warga/dasbor');
-      } else {
-        setError('Email tidak terdaftar. Coba kader@posyandu.id atau warga@posyandu.id');
-      }
-    }, 500);
+    }
   };
 
   return (
     <div className="min-h-screen flex bg-slate-50">
       {/* Kolom Kiri: Banner Posyandu */}
-<div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-[#0B3B38] via-[#0F5D56] to-[#0D7D6D] text-white p-12 flex-col justify-between">
-  <div className="relative z-10 flex items-center gap-3">
-    <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
-      <HeartPulse size={22} />
-    </div>
-    <div>
-      <h1 className="font-bold text-base leading-tight">SIM-Posyandu</h1>
-      <p className="text-xs text-teal-200">Desa Sukamaju</p>
-    </div>
-  </div>
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-[#0B3B38] via-[#0F5D56] to-[#0D7D6D] text-white p-12 flex-col justify-between">
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
+            <HeartPulse size={22} />
+          </div>
+          <div>
+            <h1 className="font-bold text-base leading-tight">SIM-Posyandu</h1>
+            <p className="text-xs text-teal-200">Desa Sukamaju</p>
+          </div>
+        </div>
 
-  <div className="relative z-10 max-w-md space-y-4">
-    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-xs font-medium tracking-wide">
-      <HeartPulse size={14} />
-      Posyandu Melati
-    </span>
-    <h2 className="text-4xl font-bold leading-tight">
-      Layanan Posyandu, lebih dekat dengan keluarga.
-    </h2>
-    <p className="text-teal-100/90 text-base leading-relaxed">
-      Temukan jadwal kegiatan, catat pelayanan ibu dan anak, dan terhubung
-      dengan kader Desa Sukamaju.
-    </p>
-  </div>
+        <div className="relative z-10 max-w-md space-y-4">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-xs font-medium tracking-wide">
+            <HeartPulse size={14} />
+            Posyandu Melati
+          </span>
+          <h2 className="text-4xl font-bold leading-tight">
+            Layanan Posyandu, lebih dekat dengan keluarga.
+          </h2>
+          <p className="text-teal-100/90 text-base leading-relaxed">
+            Temukan jadwal kegiatan, catat pelayanan ibu dan anak, dan terhubung
+            dengan kader Desa Sukamaju.
+          </p>
+        </div>
 
-  <p className="relative z-10 text-xs text-teal-200/90">
-    SIM-Posyandu · Desa Sukamaju
-  </p>
+        <p className="relative z-10 text-xs text-teal-200/90">
+          SIM-Posyandu · Desa Sukamaju
+        </p>
 
-  {/* Ilustrasi Kalender di Kanan Bawah */}
-  <PosyanduIllustration className="absolute -right-6 -bottom-4 w-88 opacity-95" />
-</div>
+        {/* Ilustrasi Kalender di Kanan Bawah */}
+        <PosyanduIllustration className="absolute -right-6 -bottom-4 w-88 opacity-95" />
+      </div>
 
       {/* Kolom Kanan: Form Masuk */}
       <div className="flex-1 flex items-center justify-center p-8">
@@ -152,15 +140,6 @@ export default function Login({ onLogin }) {
             <p className="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">
               Untuk kader: akun dibuat oleh pengelola pusat. Tidak perlu mendaftar.
             </p>
-            <div className="pt-1">
-              <Link
-                to="/kader/jadwal"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
-              >
-                <ArrowLeft size={14} />
-                <span>Kembali ke dasbor</span>
-              </Link>
-            </div>
           </div>
         </div>
       </div>

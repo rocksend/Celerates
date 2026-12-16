@@ -1,55 +1,130 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Save,
   AlertCircle,
   CheckCircle2,
   Activity,
   Info,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
 import {
   hitungUsiaBulan,
   hitungSkriningGizi,
   parseAngkaDesimal,
 } from '../utils/whoGizi';
-import { addPemeriksaanItem } from '../data/mockData';
+import { api } from '../services/api';
 
-const initialForm = {
+function getTodayIso() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function toIsoDateOnly(dateStr) {
+  if (!dateStr) return '';
+  const match = String(dateStr).match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
+}
+
+const createInitialForm = () => ({
+  balita_id: '',
   nama_balita: '',
   nama_ibu: '',
   tanggal_lahir: '',
-  tanggal_pemeriksaan: '2026-11-02',
+  tanggal_periksa: getTodayIso(),
   jenis_kelamin: '',
-  posisi_pengukuran: '',
+  posisi_ukur: '',
   berat_badan: '',
   tinggi_badan: '',
-};
+  catatan: '',
+});
 
-export default function PemeriksaanBalita() {
-  const [form, setForm] = useState(initialForm);
+export default function PemeriksaanBalita({ user }) {
+  const [form, setForm] = useState(createInitialForm);
+  const [balitaList, setBalitaList] = useState([]);
+  const [loadingBalita, setLoadingBalita] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [riwayatTersimpan, setRiwayatTersimpan] = useState([]);
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRetryBalita = () => {
+    setLoadingBalita(true);
+    setLoadError('');
+    setRefreshKey((k) => k + 1);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getBalita()
+      .then((data) => {
+        if (cancelled) return;
+        setBalitaList(data || []);
+        setLoadError('');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setLoadError(err.message || 'Gagal memuat daftar balita.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingBalita(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
+
   const usiaBulan = useMemo(
-    () => hitungUsiaBulan(form.tanggal_lahir, form.tanggal_pemeriksaan),
-    [form.tanggal_lahir, form.tanggal_pemeriksaan]
+    () => hitungUsiaBulan(form.tanggal_lahir, form.tanggal_periksa),
+    [form.tanggal_lahir, form.tanggal_periksa]
   );
 
   const hasilSkrining = useMemo(() => {
     if (usiaBulan === null || usiaBulan < 0) return null;
     return hitungSkriningGizi({
       jenisKelamin: form.jenis_kelamin,
-      posisi: form.posisi_pengukuran,
+      posisi: form.posisi_ukur,
       beratBadan: form.berat_badan,
       tinggiBadan: form.tinggi_badan,
     });
-  }, [usiaBulan, form.jenis_kelamin, form.posisi_pengukuran, form.berat_badan, form.tinggi_badan]);
+  }, [usiaBulan, form.jenis_kelamin, form.posisi_ukur, form.berat_badan, form.tinggi_badan]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSelectBalita = (e) => {
+    const selectedId = e.target.value;
+    if (!selectedId) {
+      setForm((prev) => ({
+        ...prev,
+        balita_id: '',
+        nama_balita: '',
+        nama_ibu: '',
+        tanggal_lahir: '',
+        jenis_kelamin: '',
+      }));
+      return;
+    }
+
+    const found = balitaList.find((b) => String(b.id) === String(selectedId));
+    if (found) {
+      setForm((prev) => ({
+        ...prev,
+        balita_id: String(found.id),
+        nama_balita: found.nama_balita || '',
+        nama_ibu: found.nama_ibu || '',
+        tanggal_lahir: toIsoDateOnly(found.tanggal_lahir),
+        jenis_kelamin: found.jenis_kelamin || '',
+      }));
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -57,9 +132,9 @@ export default function PemeriksaanBalita() {
       !form.nama_balita.trim() ||
       !form.nama_ibu.trim() ||
       !form.tanggal_lahir ||
-      !form.tanggal_pemeriksaan ||
+      !form.tanggal_periksa ||
       !form.jenis_kelamin ||
-      !form.posisi_pengukuran ||
+      !form.posisi_ukur ||
       !form.berat_badan.trim() ||
       !form.tinggi_badan.trim()
     ) {
@@ -77,20 +152,39 @@ export default function PemeriksaanBalita() {
       return;
     }
 
-    const dataBaru = {
-      id: Date.now(),
-      ...form,
-      usia_bulan: usiaBulan,
-      berat_badan: parseAngkaDesimal(form.berat_badan),
-      tinggi_badan: parseAngkaDesimal(form.tinggi_badan),
-      status_gizi: hasilSkrining.status,
-    };
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        balita_id: form.balita_id ? Number(form.balita_id) : null,
+        nama_balita: form.nama_balita.trim(),
+        nama_ibu: form.nama_ibu.trim(),
+        tanggal_lahir: form.tanggal_lahir,
+        jenis_kelamin: form.jenis_kelamin,
+        tanggal_periksa: form.tanggal_periksa,
+        usia_bulan: usiaBulan,
+        posisi_ukur: form.posisi_ukur === 'terlentang' ? 'Terlentang' : 'Berdiri',
+        berat_badan: parseAngkaDesimal(form.berat_badan),
+        tinggi_badan: parseAngkaDesimal(form.tinggi_badan),
+        status_gizi: hasilSkrining.status,
+        catatan: form.catatan.trim(),
+        created_by: user?.id || null,
+      };
 
-    addPemeriksaanItem(dataBaru);
-    setRiwayatTersimpan((prev) => [dataBaru, ...prev]);
-    setForm(initialForm);
-    setToast(`Pemeriksaan ${dataBaru.nama_balita} berhasil disimpan!`);
-    setTimeout(() => setToast(''), 3500);
+      const saved = await api.createPemeriksaan(payload);
+      setRiwayatTersimpan((prev) => [saved, ...prev]);
+
+      if (!form.balita_id) {
+        setRefreshKey((k) => k + 1);
+      }
+
+      setForm(createInitialForm());
+      setToast(`Pemeriksaan ${saved.nama_balita} berhasil disimpan!`);
+      setTimeout(() => setToast(''), 3500);
+    } catch (err) {
+      setError(err.message || 'Gagal menyimpan data pemeriksaan.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const badgeStyle = (kode) => {
@@ -107,6 +201,8 @@ export default function PemeriksaanBalita() {
         return 'bg-slate-50 text-slate-700 border-slate-200';
     }
   };
+
+  const isExistingSelected = Boolean(form.balita_id);
 
   return (
     <div className="space-y-6">
@@ -125,6 +221,23 @@ export default function PemeriksaanBalita() {
         </p>
       </div>
 
+      {loadError && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRetryBalita}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer shrink-0"
+          >
+            <RefreshCw size={13} />
+            <span>Muat ulang</span>
+          </button>
+        </div>
+      )}
+
       {/* Layout 2 Kolom */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* Kolom Kiri (2/3): Form Data Pemeriksaan */}
@@ -136,7 +249,7 @@ export default function PemeriksaanBalita() {
             <div className="border-b border-slate-100 pb-4">
               <h3 className="text-base font-bold text-slate-900">Data pemeriksaan</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Isi seluruh kolom dan periksa kembali hasil pengukuran.
+                Pilih balita terdaftar atau masukkan data balita baru, lalu isi hasil pengukuran.
               </p>
             </div>
 
@@ -146,6 +259,33 @@ export default function PemeriksaanBalita() {
                 <span>{error}</span>
               </div>
             )}
+
+            {/* Pilihan Balita Terdaftar */}
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-sm font-medium text-slate-700">
+                  Pilih balita terdaftar
+                </label>
+                {loadingBalita && (
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                    <Loader2 size={12} className="animate-spin" />
+                    Memuat...
+                  </span>
+                )}
+              </div>
+              <select
+                value={form.balita_id}
+                onChange={handleSelectBalita}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              >
+                <option value="">+ Input data balita baru</option>
+                {balitaList.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.nama_balita} (Ibu: {b.nama_ibu} · {b.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'})
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -157,8 +297,9 @@ export default function PemeriksaanBalita() {
                   name="nama_balita"
                   value={form.nama_balita}
                   onChange={handleChange}
+                  disabled={isExistingSelected}
                   placeholder="Contoh: Aisyah Putri"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:bg-slate-100 disabled:text-slate-600"
                 />
               </div>
 
@@ -171,8 +312,9 @@ export default function PemeriksaanBalita() {
                   name="nama_ibu"
                   value={form.nama_ibu}
                   onChange={handleChange}
+                  disabled={isExistingSelected}
                   placeholder="Nama lengkap ibu"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:bg-slate-100 disabled:text-slate-600"
                 />
               </div>
 
@@ -185,7 +327,8 @@ export default function PemeriksaanBalita() {
                   name="tanggal_lahir"
                   value={form.tanggal_lahir}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  disabled={isExistingSelected}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:bg-slate-100 disabled:text-slate-600"
                 />
               </div>
 
@@ -195,8 +338,8 @@ export default function PemeriksaanBalita() {
                 </label>
                 <input
                   type="date"
-                  name="tanggal_pemeriksaan"
-                  value={form.tanggal_pemeriksaan}
+                  name="tanggal_periksa"
+                  value={form.tanggal_periksa}
                   onChange={handleChange}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
@@ -210,7 +353,8 @@ export default function PemeriksaanBalita() {
                   name="jenis_kelamin"
                   value={form.jenis_kelamin}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  disabled={isExistingSelected}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:bg-slate-100 disabled:text-slate-600"
                 >
                   <option value="">Pilih jenis kelamin</option>
                   <option value="L">Laki-laki</option>
@@ -223,8 +367,8 @@ export default function PemeriksaanBalita() {
                   Posisi pengukuran
                 </label>
                 <select
-                  name="posisi_pengukuran"
-                  value={form.posisi_pengukuran}
+                  name="posisi_ukur"
+                  value={form.posisi_ukur}
                   onChange={handleChange}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
                 >
@@ -283,13 +427,34 @@ export default function PemeriksaanBalita() {
             </div>
           </div>
 
+          {/* Catatan Konsultasi Kader */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
+              Hasil konsultasi dengan kader
+            </label>
+
+            <textarea
+              name="catatan"
+              value={form.catatan}
+              onChange={handleChange}
+              rows={4}
+              placeholder="Tuliskan hasil konsultasi atau saran untuk orang tua balita..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 resize-y"
+            />
+
+            <p className="text-xs text-slate-400">
+              Catatan ini akan ditampilkan pada halaman Data Diri Anak milik warga.
+            </p>
+          </div>
+
           <div className="pt-2">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-700 hover:bg-teal-800 disabled:bg-teal-400 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
             >
               <Save size={16} />
-              <span>Simpan Pemeriksaan</span>
+              <span>{isSubmitting ? 'Menyimpan...' : 'Simpan Pemeriksaan'}</span>
             </button>
           </div>
         </form>
@@ -354,7 +519,7 @@ export default function PemeriksaanBalita() {
                 <div>
                   <p className="font-semibold text-slate-800">{item.nama_balita}</p>
                   <p className="text-xs text-slate-500">
-                    Ibu {item.nama_ibu} · {item.usia_bulan} bulan · {item.berat_badan} kg /{' '}
+                    {item.nama_ibu} · {item.usia_bulan} bulan · {item.berat_badan} kg /{' '}
                     {item.tinggi_badan} cm
                   </p>
                 </div>

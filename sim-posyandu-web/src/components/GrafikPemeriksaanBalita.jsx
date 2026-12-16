@@ -5,16 +5,36 @@ import { BarChart3, Activity, ArrowRight, Stethoscope } from 'lucide-react';
 const STATUS_CONFIG = [
   { key: 'Normal', color: '#0f766e', badgeBg: 'bg-teal-50 text-teal-700', barClass: 'bg-teal-700', dotClass: 'bg-teal-700' },
   { key: 'Gizi kurang', color: '#f59e0b', badgeBg: 'bg-amber-50 text-amber-700', barClass: 'bg-amber-500', dotClass: 'bg-amber-500' },
-  { key: 'Gizi buruk', color: '#e11d48', badgeBg: 'bg-rose-50 text-rose-700', barClass: 'bg-rose-600', dotClass: 'bg-rose-600' },
+  { key: 'Malnutrisi', color: '#e11d48', badgeBg: 'bg-rose-50 text-rose-700', barClass: 'bg-rose-600', dotClass: 'bg-rose-600' },
   { key: 'Berisiko gizi lebih', color: '#fb923c', badgeBg: 'bg-orange-50 text-orange-700', barClass: 'bg-orange-400', dotClass: 'bg-orange-400' },
   { key: 'Gizi lebih', color: '#be123c', badgeBg: 'bg-rose-50 text-rose-800', barClass: 'bg-rose-700', dotClass: 'bg-rose-700' },
 ];
 
+function normalizeStatusKey(status) {
+  const s = String(status || '').trim().toLowerCase();
+  if (s === 'normal' || s === 'gizi baik (normal)' || s.includes('normal')) {
+    return 'Normal';
+  }
+  if (s === 'gizi buruk' || s === 'malnutrisi') {
+    return 'Malnutrisi';
+  }
+  const matched = STATUS_CONFIG.find((item) => item.key.toLowerCase() === s);
+  return matched ? matched.key : 'Normal';
+}
+
 function getStatusMeta(status) {
-  return (
-    STATUS_CONFIG.find((item) => item.key.toLowerCase() === String(status || '').toLowerCase()) ||
-    STATUS_CONFIG[0]
-  );
+  const key = normalizeStatusKey(status);
+  return STATUS_CONFIG.find((item) => item.key === key) || STATUS_CONFIG[0];
+}
+
+function parseDateSafe(dateStr) {
+  if (!dateStr) return null;
+  const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  }
+  const d = new Date(dateStr);
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export default function GrafikPemeriksaanBalita({
@@ -22,6 +42,7 @@ export default function GrafikPemeriksaanBalita({
   bulanAktif,
   tahunAktif,
   bulanLabel,
+  modeLaporan = false,
 }) {
   const [metrik, setMetrik] = useState('bb'); // 'bb' | 'tb'
   const [scope, setScope] = useState('bulan'); // 'bulan' | 'semua'
@@ -29,12 +50,13 @@ export default function GrafikPemeriksaanBalita({
 
   const dataBulanIni = useMemo(() => {
     return pemeriksaanList.filter((item) => {
-      const d = new Date(item.tanggal_pemeriksaan);
-      return d.getMonth() === bulanAktif && d.getFullYear() === tahunAktif;
+      const d = parseDateSafe(item.tanggal_periksa || item.tanggal_pemeriksaan);
+      return d && d.getMonth() === bulanAktif && d.getFullYear() === tahunAktif;
     });
   }, [pemeriksaanList, bulanAktif, tahunAktif]);
 
-  const dataTampil = scope === 'bulan' ? dataBulanIni : pemeriksaanList;
+  const dataTampil =
+    modeLaporan || scope === 'bulan' ? dataBulanIni : pemeriksaanList;
 
   const stats = useMemo(() => {
     if (dataTampil.length === 0) {
@@ -44,7 +66,7 @@ export default function GrafikPemeriksaanBalita({
     const totalTB = dataTampil.reduce((acc, item) => acc + Number(item.tinggi_badan || 0), 0);
     const totalUsia = dataTampil.reduce((acc, item) => acc + Number(item.usia_bulan || 0), 0);
     const perluTindakLanjut = dataTampil.filter(
-      (item) => String(item.status_gizi || '').toLowerCase() !== 'normal'
+      (item) => normalizeStatusKey(item.status_gizi) !== 'Normal'
     ).length;
 
     return {
@@ -59,7 +81,7 @@ export default function GrafikPemeriksaanBalita({
     const total = dataTampil.length;
     return STATUS_CONFIG.map((cfg) => {
       const count = dataTampil.filter(
-        (item) => String(item.status_gizi || '').toLowerCase() === cfg.key.toLowerCase()
+        (item) => normalizeStatusKey(item.status_gizi) === cfg.key
       ).length;
       const pct = total > 0 ? Math.round((count / total) * 100) : 0;
       return { ...cfg, count, pct };
@@ -103,7 +125,10 @@ export default function GrafikPemeriksaanBalita({
       });
   }, [dataTampil.length, distribusiStatus, donutCircumference]);
 
-  const periodeText = scope === 'bulan' ? `${bulanLabel} ${tahunAktif}` : 'Semua Periode';
+  const periodeText =
+    modeLaporan || scope === 'bulan'
+      ? `${bulanLabel} ${tahunAktif}`
+      : 'Semua Periode';
 
   return (
     <section aria-label="Grafik Pemeriksaan Balita" className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
@@ -160,7 +185,7 @@ export default function GrafikPemeriksaanBalita({
             <p className="text-xs text-slate-500 mt-1 mb-4">
               Catat pemeriksaan balita atau tampilkan seluruh data yang tersimpan.
             </p>
-            {pemeriksaanList.length > 0 && (
+            {!modeLaporan && pemeriksaanList.length > 0 && (
               <button
                 type="button"
                 onClick={() => setScope('semua')}
@@ -200,13 +225,15 @@ export default function GrafikPemeriksaanBalita({
                   <span className="text-slate-500">
                     Arahkan kursor ke batang grafik untuk melihat detail balita.
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setScope(scope === 'bulan' ? 'semua' : 'bulan')}
-                    className="font-semibold text-teal-700 hover:text-teal-800 cursor-pointer"
-                  >
-                    {scope === 'bulan' ? 'Lihat semua periode' : 'Filter bulan aktif'}
-                  </button>
+                  {!modeLaporan && (
+                    <button
+                      type="button"
+                      onClick={() => setScope(scope === 'bulan' ? 'semua' : 'bulan')}
+                      className="font-semibold text-teal-700 hover:text-teal-800 cursor-pointer"
+                    >
+                      {scope === 'bulan' ? 'Lihat semua periode' : 'Filter bulan aktif'}
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -306,13 +333,15 @@ export default function GrafikPemeriksaanBalita({
             </div>
           </div>
 
-          <Link
-            to="/kader/pemeriksaan"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 shrink-0"
-          >
-            <span>Catat baru</span>
-            <ArrowRight size={14} />
-          </Link>
+          {!modeLaporan && (
+            <Link
+              to="/kader/pemeriksaan"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 shrink-0"
+            >
+              <span>Catat baru</span>
+              <ArrowRight size={14} />
+            </Link>
+          )}
         </div>
 
         <div className="flex-1 flex flex-col sm:flex-row items-center gap-6 py-2">
@@ -393,12 +422,14 @@ export default function GrafikPemeriksaanBalita({
               'Seluruh balita pada periode ini berada dalam rentang status gizi normal.'
             )}
           </span>
-          <Link
-            to="/kader/laporan"
-            className="font-semibold underline underline-offset-2 shrink-0"
-          >
-            Lihat laporan
-          </Link>
+          {!modeLaporan && (
+            <Link
+              to="/kader/laporan"
+              className="font-semibold underline underline-offset-2 shrink-0"
+            >
+              Lihat laporan
+            </Link>
+          )}
         </div>
       </div>
     </section>

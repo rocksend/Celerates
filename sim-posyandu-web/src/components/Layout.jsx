@@ -7,7 +7,7 @@ import {
   LayoutDashboard,
   HeartPulse,
   LogOut,
-  Repeat,
+  Baby,
 } from 'lucide-react';
 
 export default function Layout({ user, onLogout }) {
@@ -21,21 +21,36 @@ export default function Layout({ user, onLogout }) {
   ];
 
   const wargaMenus = [
-    { name: 'Dasbor Warga', path: '/warga/dasbor', icon: LayoutDashboard },
-    { name: 'Jadwal Posyandu', path: '/warga/jadwal', icon: Calendar },
+    {
+      name: 'Dasbor Warga',
+      path: '/warga/dasbor',
+      icon: LayoutDashboard,
+    },
+    {
+      name: 'Data Diri Anak',
+      path: '/warga/data-anak',
+      icon: Baby,
+    },
+    {
+      name: 'Jadwal Posyandu',
+      path: '/warga/jadwal',
+      icon: Calendar,
+    },
   ];
 
   const role = user?.role || 'warga';
-const menus = role === 'kader' ? kaderMenus : wargaMenus;
-const userInfo = {
-  initials: user?.initials || 'U',
-  name: user?.nama || 'Pengguna',
-  subtitle: user?.subtitle || 'Warga',
-};
-  const handleSwitchRole = () => {
-    const nextRole = role === 'kader' ? 'warga' : 'kader';
-    onToggleRole(nextRole);
-    navigate(nextRole === 'kader' ? '/kader/jadwal' : '/warga/dasbor');
+  const menus = role === 'kader' ? kaderMenus : wargaMenus;
+  const displayName = user?.nama_lengkap || user?.nama || 'Pengguna';
+  const computedInitials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'U';
+  const userInfo = {
+    initials: user?.initials || computedInitials,
+    name: displayName,
+    subtitle: user?.subtitle || (role === 'kader' ? 'Kader Posyandu' : 'Warga'),
   };
 
   return (
@@ -95,38 +110,29 @@ const userInfo = {
 
         {/* Bagian Bawah Sidebar */}
         <div className="p-4 border-t border-slate-100 space-y-3">
-          {/* Tombol ganti role sementara selama masa development */}
-          {/* <button
-            onClick={handleSwitchRole}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer"
-          >
-            <Repeat size={14} />
-            <span>Lihat sebagai {role === 'kader' ? 'Warga' : 'Kader'}</span>
-          </button> */}
-
           {/* Profil User */}
           <div className="flex items-center justify-between px-2 pt-1">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center shrink-0">
                 {userInfo.initials}
               </div>
-              <div>
-                <p className="text-sm font-semibold text-slate-800 leading-tight">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-800 leading-tight truncate">
                   {userInfo.name}
                 </p>
                 <p className="text-xs text-slate-500">{userInfo.subtitle}</p>
               </div>
             </div>
             <button
-  onClick={() => {
-    onLogout();
-    navigate('/masuk');
-  }}
-  title="Keluar"
-  className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
->
-  <LogOut size={16} />
-</button>
+              onClick={() => {
+                onLogout();
+                navigate('/masuk');
+              }}
+              title="Keluar"
+              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+            >
+              <LogOut size={16} />
+            </button>
           </div>
         </div>
       </aside>
@@ -141,10 +147,13 @@ const userInfo = {
             </span>
           </div>
           <button
-            onClick={() => navigate('/masuk')}
+            onClick={() => {
+              onLogout();
+              navigate('/masuk');
+            }}
             className="text-sm font-medium text-teal-700 hover:text-teal-800 cursor-pointer"
           >
-            Masuk →
+            Keluar →
           </button>
         </header>
 

@@ -1,6 +1,14 @@
-import { useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Info } from 'lucide-react';
-import { initialJadwal } from '../data/mockData';
+import { useState, useEffect } from 'react';
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+} from 'lucide-react';
+import { api } from '../services/api';
 
 const BULAN_ID = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -12,16 +20,58 @@ const BULAN_SINGKAT = [
 ];
 const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-export default function JadwalWarga() {
-  const [bulanAktif, setBulanAktif] = useState(10); // November
-  const [tahunAktif, setTahunAktif] = useState(2026);
+function parseDateSafe(dateStr) {
+  if (!dateStr) return new Date();
+  const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  }
+  return new Date(dateStr);
+}
 
-  const filteredJadwal = initialJadwal
+export default function JadwalWarga() {
+  const now = new Date();
+  const [jadwalList, setJadwalList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [bulanAktif, setBulanAktif] = useState(now.getMonth());
+  const [tahunAktif, setTahunAktif] = useState(now.getFullYear());
+
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError('');
+    setRefreshKey((k) => k + 1);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getJadwal()
+      .then((data) => {
+        if (cancelled) return;
+        setJadwalList(data || []);
+        setError('');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err.message || 'Gagal memuat jadwal Posyandu.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
+
+  const filteredJadwal = jadwalList
     .filter((item) => {
-      const date = new Date(item.tanggal_kegiatan);
+      const date = parseDateSafe(item.tanggal_kegiatan);
       return date.getMonth() === bulanAktif && date.getFullYear() === tahunAktif;
     })
-    .sort((a, b) => new Date(a.tanggal_kegiatan) - new Date(b.tanggal_kegiatan));
+    .sort((a, b) => parseDateSafe(a.tanggal_kegiatan) - parseDateSafe(b.tanggal_kegiatan));
 
   const handlePrevMonth = () => {
     if (bulanAktif === 0) {
@@ -42,7 +92,7 @@ export default function JadwalWarga() {
   };
 
   const formatTanggal = (dateStr) => {
-    const d = new Date(dateStr);
+    const d = parseDateSafe(dateStr);
     return {
       tanggal: String(d.getDate()).padStart(2, '0'),
       bulan: BULAN_SINGKAT[d.getMonth()],
@@ -59,6 +109,24 @@ export default function JadwalWarga() {
           Lihat tanggal, waktu, dan lokasi setiap kegiatan Posyandu.
         </p>
       </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer shrink-0"
+          >
+            <RefreshCw size={13} />
+            <span>Muat ulang</span>
+          </button>
+        </div>
+      )}
 
       {/* Tabel Jadwal */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
@@ -89,7 +157,12 @@ export default function JadwalWarga() {
           </div>
         </div>
 
-        {filteredJadwal.length === 0 ? (
+        {loading ? (
+          <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-2">
+            <Loader2 size={28} className="animate-spin text-teal-700" />
+            <p className="text-sm">Memuat jadwal Posyandu...</p>
+          </div>
+        ) : filteredJadwal.length === 0 ? (
           <div className="p-12 text-center">
             <Calendar size={36} className="mx-auto text-slate-300 mb-3" />
             <p className="text-sm font-semibold text-slate-700">

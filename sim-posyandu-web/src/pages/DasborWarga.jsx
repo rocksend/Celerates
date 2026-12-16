@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
@@ -12,8 +12,10 @@ import {
   ArrowRight,
   Check,
   X,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
-import { initialJadwal } from '../data/mockData';
+import { api } from '../services/api';
 import PosyanduIllustration from '../components/PosyanduIllustration';
 
 const BULAN_SINGKAT = [
@@ -21,51 +23,126 @@ const BULAN_SINGKAT = [
   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
 ];
 
-export default function DasborWarga() {
-  const [toast, setToast] = useState('');
+function parseDateSafe(dateStr) {
+  if (!dateStr) return new Date();
+  const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  }
+  return new Date(dateStr);
+}
 
-  // State Data Diri Warga
-  const [profil, setProfil] = useState({
-    nama_lengkap: 'Ibu Rina',
-    no_telepon: '',
-    email: 'rina@example.test',
-    alamat: 'Desa Sukamaju, RT 03/RW 02',
-  });
+const keluhanStatusBadge = (status) => {
+  if (status === 'selesai') {
+    return { label: 'Selesai', cls: 'bg-emerald-50 text-emerald-700' };
+  }
+  if (status === 'diproses') {
+    return { label: 'Diproses', cls: 'bg-sky-50 text-sky-700' };
+  }
+  return { label: 'Baru', cls: 'bg-amber-50 text-amber-700' };
+};
+
+export default function DasborWarga({ user, onUserUpdate }) {
+  const [toast, setToast] = useState('');
+  const [jadwalList, setJadwalList] = useState([]);
+  const [riwayatKeluhan, setRiwayatKeluhan] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const userId = user?.id;
+  const profil = {
+    nama_lengkap: user?.nama_lengkap || user?.nama || 'Warga',
+    no_telepon: user?.no_telepon || '',
+    email: user?.email || '',
+    alamat: user?.alamat || '',
+  };
   const [isEditingProfil, setIsEditingProfil] = useState(false);
   const [formProfil, setFormProfil] = useState(profil);
+  const [profilError, setProfilError] = useState('');
+  const [isSavingProfil, setIsSavingProfil] = useState(false);
 
-  // State Form & Riwayat Keluhan
+  // State Form Keluhan
   const [keluhanForm, setKeluhanForm] = useState({
     judul_keluhan: '',
     isi_keluhan: '',
   });
   const [keluhanError, setKeluhanError] = useState('');
-  const [riwayatKeluhan, setRiwayatKeluhan] = useState([]);
-
-  // Ambil 4 jadwal terbaru yang berstatus terjadwal
-  const notifikasiJadwal = [...initialJadwal]
-    .filter((j) => j.status === 'terjadwal')
-    .sort((a, b) => new Date(b.tanggal_kegiatan) - new Date(a.tanggal_kegiatan))
-    .slice(0, 4);
+  const [isSendingKeluhan, setIsSendingKeluhan] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
   };
 
+  const handleRetry = () => {
+    setLoading(true);
+    setLoadError('');
+    setRefreshKey((k) => k + 1);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.getJadwal(), api.getKeluhan(userId || null)])
+      .then(([jadwalData, keluhanData]) => {
+        if (cancelled) return;
+        setJadwalList(jadwalData || []);
+        setRiwayatKeluhan(keluhanData || []);
+        setLoadError('');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setLoadError(err.message || 'Gagal memuat data dasbor dari server.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, refreshKey]);
+
+  // Ambil 4 jadwal terbaru yang berstatus terjadwal
+  const notifikasiJadwal = [...jadwalList]
+    .filter((j) => j.status === 'terjadwal')
+    .sort((a, b) => parseDateSafe(a.tanggal_kegiatan) - parseDateSafe(b.tanggal_kegiatan))
+    .slice(0, 4);
+
   const formatTanggal = (dateStr) => {
-    const d = new Date(dateStr);
+    const d = parseDateSafe(dateStr);
+    if (Number.isNaN(d.getTime())) return dateStr || '-';
     return `${d.getDate()} ${BULAN_SINGKAT[d.getMonth()]} ${d.getFullYear()}`;
   };
 
-  const handleSimpanProfil = (e) => {
+  const handleSimpanProfil = async (e) => {
     e.preventDefault();
-    setProfil(formProfil);
-    setIsEditingProfil(false);
-    showToast('Data diri berhasil diperbarui.');
+    setProfilError('');
+
+    if (!formProfil.nama_lengkap.trim()) {
+      setProfilError('Nama lengkap wajib diisi.');
+      return;
+    }
+
+    setIsSavingProfil(true);
+    try {
+      const updated = await api.updateProfile(user.id, {
+        nama_lengkap: formProfil.nama_lengkap.trim(),
+        no_telepon: formProfil.no_telepon.trim(),
+        alamat: formProfil.alamat.trim(),
+      });
+      if (onUserUpdate) {
+        onUserUpdate(updated);
+      }
+      setIsEditingProfil(false);
+      showToast('Data diri berhasil diperbarui.');
+    } catch (err) {
+      setProfilError(err.message || 'Gagal memperbarui data diri.');
+    } finally {
+      setIsSavingProfil(false);
+    }
   };
 
-  const handleKirimKeluhan = (e) => {
+  const handleKirimKeluhan = async (e) => {
     e.preventDefault();
     setKeluhanError('');
 
@@ -74,17 +151,22 @@ export default function DasborWarga() {
       return;
     }
 
-    const keluhanBaru = {
-      id: Date.now(),
-      judul_keluhan: keluhanForm.judul_keluhan.trim(),
-      isi_keluhan: keluhanForm.isi_keluhan.trim(),
-      status: 'baru',
-      tanggal: formatTanggal(new Date().toISOString()),
-    };
-
-    setRiwayatKeluhan((prev) => [keluhanBaru, ...prev]);
-    setKeluhanForm({ judul_keluhan: '', isi_keluhan: '' });
-    showToast('Keluhan berhasil dikirim ke kader Posyandu.');
+    setIsSendingKeluhan(true);
+    try {
+      const created = await api.createKeluhan({
+        user_id: user?.id || null,
+        nama_pengirim: profil.nama_lengkap,
+        judul_keluhan: keluhanForm.judul_keluhan.trim(),
+        isi_keluhan: keluhanForm.isi_keluhan.trim(),
+      });
+      setRiwayatKeluhan((prev) => [created, ...prev]);
+      setKeluhanForm({ judul_keluhan: '', isi_keluhan: '' });
+      showToast('Keluhan berhasil dikirim ke kader Posyandu.');
+    } catch (err) {
+      setKeluhanError(err.message || 'Gagal mengirim keluhan.');
+    } finally {
+      setIsSendingKeluhan(false);
+    }
   };
 
   return (
@@ -96,24 +178,41 @@ export default function DasborWarga() {
         </div>
       )}
 
-      {/* Header Sambutan */}
       {/* Banner Sambutan Warga */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0C4A46] via-[#0E6A61] to-[#0D8273] text-white p-6 shadow-sm">
         <div className="relative z-10 max-w-xl">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wider uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
-            Ruang Kerja Warga
+            Layanan Warga
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold mt-3">
             Selamat datang, {profil.nama_lengkap}!
           </h2>
           <p className="text-sm text-teal-100 mt-2 leading-relaxed">
-            Lihat jadwal terbaru, kelola data diri, dan sampaikan keluhan kepada
-            kader Posyandu.
+            Pantau jadwal pelayanan Posyandu, perbarui data diri, serta
+            sampaikan pertanyaan atau keluhan kepada kader.
           </p>
         </div>
         <PosyanduIllustration className="hidden md:block absolute right-2 -top-6 w-64 opacity-95" />
       </div>
+
+      {/* Error State */}
+      {loadError && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer shrink-0"
+          >
+            <RefreshCw size={13} />
+            <span>Muat ulang</span>
+          </button>
+        </div>
+      )}
 
       {/* Baris Atas: Notifikasi & Data Diri */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
@@ -140,25 +239,40 @@ export default function DasborWarga() {
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between">
-            {notifikasiJadwal.map((item) => (
-              <Link
-                key={item.id}
-                to="/warga/jadwal"
-                className="px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-800">
-                    {item.nama_kegiatan}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {formatTanggal(item.tanggal_kegiatan)} · {item.lokasi}
-                  </p>
-                </div>
-                <ChevronRight size={16} className="text-slate-400 shrink-0" />
-              </Link>
-            ))}
-          </div>
+          {loading ? (
+            <div className="p-10 flex-1 flex flex-col items-center justify-center text-slate-500 gap-2">
+              <Loader2 size={24} className="animate-spin text-teal-700" />
+              <p className="text-xs">Memuat jadwal terbaru...</p>
+            </div>
+          ) : notifikasiJadwal.length === 0 ? (
+            <div className="p-10 flex-1 flex flex-col items-center justify-center text-center text-slate-500">
+              <Bell size={24} className="text-slate-300 mb-2" />
+              <p className="text-sm font-semibold text-slate-700">Belum ada jadwal aktif</p>
+              <p className="text-xs text-slate-500 mt-1">
+                Jadwal kegiatan terbaru akan muncul di sini.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 flex-1 flex flex-col">
+              {notifikasiJadwal.map((item) => (
+                <Link
+                  key={item.id}
+                  to="/warga/jadwal"
+                  className="px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">
+                      {item.nama_kegiatan}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {formatTanggal(item.tanggal_kegiatan)} · {item.lokasi}
+                    </p>
+                  </div>
+                  <ChevronRight size={16} className="text-slate-400 shrink-0" />
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Kartu Data Diri */}
@@ -179,6 +293,7 @@ export default function DasborWarga() {
               <button
                 onClick={() => {
                   setFormProfil(profil);
+                  setProfilError('');
                   setIsEditingProfil(true);
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
@@ -192,6 +307,12 @@ export default function DasborWarga() {
           {isEditingProfil ? (
             <form onSubmit={handleSimpanProfil} className="space-y-3 flex-1 flex flex-col justify-between">
               <div className="space-y-3">
+                {profilError && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                    <AlertCircle size={14} className="shrink-0" />
+                    <span>{profilError}</span>
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     Nama lengkap
@@ -244,36 +365,54 @@ export default function DasborWarga() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
+                  disabled={isSavingProfil}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:bg-teal-400 text-white text-xs font-semibold cursor-pointer"
                 >
                   <Check size={14} />
-                  <span>Simpan</span>
+                  <span>{isSavingProfil ? 'Menyimpan...' : 'Simpan'}</span>
                 </button>
               </div>
             </form>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm flex-1">
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Nama lengkap</p>
-                <p className="font-semibold text-slate-800 mt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-4 text-sm flex-1">
+              {/* Nama Lengkap */}
+              <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+                <p className="text-xs font-medium text-slate-500">Nama lengkap</p>
+                <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
                   {profil.nama_lengkap}
                 </p>
               </div>
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Nomor telepon</p>
-                <p className="font-medium text-slate-700 mt-1">
+
+              {/* Nomor Telepon */}
+              <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+                <p className="text-xs font-medium text-slate-500">Nomor telepon</p>
+                <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
                   {profil.no_telepon || (
-                    <span className="text-slate-400 italic">Belum diisi</span>
+                    <span className="text-slate-400 font-normal italic">
+                      Belum diisi
+                    </span>
                   )}
                 </p>
               </div>
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Alamat email</p>
-                <p className="font-medium text-slate-700 mt-1 break-all">{profil.email}</p>
+
+              {/* Alamat Email */}
+              <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+                <p className="text-xs font-medium text-slate-500">Alamat email</p>
+                <p className="text-sm font-semibold text-slate-800 mt-2 break-all">
+                  {profil.email}
+                </p>
               </div>
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-center">
-                <p className="text-xs text-slate-400">Alamat</p>
-                <p className="font-medium text-slate-700 mt-1">{profil.alamat}</p>
+
+              {/* Alamat Domisili */}
+              <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+                <p className="text-xs font-medium text-slate-500">Alamat</p>
+                <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
+                  {profil.alamat || (
+                    <span className="text-slate-400 font-normal italic">
+                      Belum diisi
+                    </span>
+                  )}
+                </p>
               </div>
             </div>
           )}
@@ -336,10 +475,11 @@ export default function DasborWarga() {
           <div className="pt-1">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+              disabled={isSendingKeluhan}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 disabled:bg-teal-400 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
             >
               <Send size={15} />
-              <span>Kirim keluhan</span>
+              <span>{isSendingKeluhan ? 'Mengirim...' : 'Kirim keluhan'}</span>
             </button>
           </div>
         </form>
@@ -353,7 +493,12 @@ export default function DasborWarga() {
             </p>
           </div>
 
-          {riwayatKeluhan.length === 0 ? (
+          {loading ? (
+            <div className="flex-1 flex flex-col items-center justify-center p-6 text-slate-500 gap-2">
+              <Loader2 size={24} className="animate-spin text-teal-700" />
+              <p className="text-xs">Memuat riwayat keluhan...</p>
+            </div>
+          ) : riwayatKeluhan.length === 0 ? (
             <div className="flex-1 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-6 text-center flex flex-col items-center justify-center">
               <div className="w-11 h-11 rounded-2xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mx-auto mb-3">
                 <MessageSquare size={20} />
@@ -365,25 +510,38 @@ export default function DasborWarga() {
             </div>
           ) : (
             <div className="space-y-3 flex-1">
-              {riwayatKeluhan.map((item) => (
-                <div
-                  key={item.id}
-                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-slate-900">
-                      {item.judul_keluhan}
+              {riwayatKeluhan.map((item) => {
+                const badge = keluhanStatusBadge(item.status);
+                return (
+                  <div
+                    key={item.id}
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-bold text-slate-900">
+                        {item.judul_keluhan}
+                      </p>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge.cls}`}
+                      >
+                        {badge.label}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {item.isi_keluhan}
                     </p>
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">
-                      Baru
-                    </span>
+                    {item.tanggapan_kader && (
+                      <div className="p-2.5 rounded-lg bg-teal-50 border border-teal-100 text-xs text-teal-900">
+                        <span className="font-semibold">Tanggapan kader:</span>{' '}
+                        {item.tanggapan_kader}
+                      </div>
+                    )}
+                    <p className="text-[11px] text-slate-400 pt-0.5">
+                      {item.created_at}
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {item.isi_keluhan}
-                  </p>
-                  <p className="text-[11px] text-slate-400 pt-1">{item.tanggal}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

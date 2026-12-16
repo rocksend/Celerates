@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Plus,
   Calendar,
@@ -11,8 +11,10 @@ import {
   X,
   Info,
   AlertCircle,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
-import { initialJadwal, getPemeriksaanList } from '../data/mockData';
+import { api } from '../services/api';
 import PosyanduIllustration from '../components/PosyanduIllustration';
 import GrafikPemeriksaanBalita from '../components/GrafikPemeriksaanBalita';
 
@@ -26,18 +28,32 @@ const BULAN_SINGKAT = [
 ];
 const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-export default function JadwalKader() {
-  const [jadwalList, setJadwalList] = useState(initialJadwal);
-  const [pemeriksaanList] = useState(() => getPemeriksaanList());
-  const [bulanAktif, setBulanAktif] = useState(10); // 10 = November
-  const [tahunAktif, setTahunAktif] = useState(2026);
+function parseDateSafe(dateStr) {
+  if (!dateStr) return new Date();
+  const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  }
+  return new Date(dateStr);
+}
+
+export default function JadwalKader({ user }) {
+  const now = new Date();
+  const [jadwalList, setJadwalList] = useState([]);
+  const [pemeriksaanList, setPemeriksaanList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [bulanAktif, setBulanAktif] = useState(now.getMonth());
+  const [tahunAktif, setTahunAktif] = useState(now.getFullYear());
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState('');
 
   // State Form Modal
   const [form, setForm] = useState({
     nama_kegiatan: '',
-    tanggal_kegiatan: '2026-11-02',
+    tanggal_kegiatan: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
     waktu_mulai: '08:00',
     waktu_selesai: '11:00',
     lokasi: '',
@@ -45,22 +61,51 @@ export default function JadwalKader() {
   });
   const [formError, setFormError] = useState('');
 
-  // Filter jadwal sesuai bulan & tahun aktif
-  const filteredJadwal = jadwalList
-    .filter((item) => {
-      const date = new Date(item.tanggal_kegiatan);
-      return date.getMonth() === bulanAktif && date.getFullYear() === tahunAktif;
-    })
-    .sort((a, b) => new Date(a.tanggal_kegiatan) - new Date(b.tanggal_kegiatan));
-
-  const totalKegiatan = filteredJadwal.length;
-  const totalTerjadwal = filteredJadwal.filter((j) => j.status === 'terjadwal').length;
-  const totalSelesai = filteredJadwal.filter((j) => j.status === 'selesai').length;
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
   };
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError('');
+    setRefreshKey((k) => k + 1);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.getJadwal(), api.getPemeriksaan()])
+      .then(([jadwalData, pemeriksaanData]) => {
+        if (cancelled) return;
+        setJadwalList(jadwalData || []);
+        setPemeriksaanList(pemeriksaanData || []);
+        setError('');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err.message || 'Gagal memuat data jadwal dari server.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
+
+  // Filter jadwal sesuai bulan & tahun aktif
+  const filteredJadwal = jadwalList
+    .filter((item) => {
+      const date = parseDateSafe(item.tanggal_kegiatan);
+      return date.getMonth() === bulanAktif && date.getFullYear() === tahunAktif;
+    })
+    .sort((a, b) => parseDateSafe(a.tanggal_kegiatan) - parseDateSafe(b.tanggal_kegiatan));
+
+  const totalKegiatan = filteredJadwal.length;
+  const totalTerjadwal = filteredJadwal.filter((j) => j.status === 'terjadwal').length;
+  const totalSelesai = filteredJadwal.filter((j) => j.status === 'selesai').length;
 
   const handlePrevMonth = () => {
     if (bulanAktif === 0) {
@@ -80,23 +125,29 @@ export default function JadwalKader() {
     }
   };
 
-  const handleToggleStatus = (id) => {
-    setJadwalList((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: item.status === 'terjadwal' ? 'selesai' : 'terjadwal' }
-          : item
-      )
-    );
-    showToast('Status kegiatan berhasil diperbarui.');
+  const handleToggleStatus = async (id) => {
+    try {
+      const updated = await api.toggleJadwalStatus(id);
+      setJadwalList((prev) =>
+        prev.map((item) => (item.id === id ? updated : item))
+      );
+      showToast('Status kegiatan berhasil diperbarui.');
+    } catch (err) {
+      setError(err.message || 'Gagal memperbarui status jadwal.');
+    }
   };
 
-  const handleDelete = (id) => {
-    setJadwalList((prev) => prev.filter((item) => item.id !== id));
-    showToast('Jadwal kegiatan dihapus.');
+  const handleDelete = async (id) => {
+    try {
+      await api.deleteJadwal(id);
+      setJadwalList((prev) => prev.filter((item) => item.id !== id));
+      showToast('Jadwal kegiatan dihapus.');
+    } catch (err) {
+      setError(err.message || 'Gagal menghapus jadwal.');
+    }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
 
@@ -111,27 +162,32 @@ export default function JadwalKader() {
       return;
     }
 
-    const newItem = {
-      id: Date.now(),
-      ...form,
-      status: 'terjadwal',
-    };
-
-    setJadwalList((prev) => [...prev, newItem]);
-    setIsModalOpen(false);
-    setForm({
-      nama_kegiatan: '',
-      tanggal_kegiatan: `${tahunAktif}-${String(bulanAktif + 1).padStart(2, '0')}-02`,
-      waktu_mulai: '08:00',
-      waktu_selesai: '11:00',
-      lokasi: '',
-      keterangan: '',
-    });
-    showToast('Jadwal baru berhasil ditambahkan!');
+    setIsSubmitting(true);
+    try {
+      const created = await api.createJadwal({
+        ...form,
+        created_by: user?.id || null,
+      });
+      setJadwalList((prev) => [...prev, created]);
+      setIsModalOpen(false);
+      setForm({
+        nama_kegiatan: '',
+        tanggal_kegiatan: `${tahunAktif}-${String(bulanAktif + 1).padStart(2, '0')}-02`,
+        waktu_mulai: '08:00',
+        waktu_selesai: '11:00',
+        lokasi: '',
+        keterangan: '',
+      });
+      showToast('Jadwal baru berhasil ditambahkan!');
+    } catch (err) {
+      setFormError(err.message || 'Gagal menyimpan jadwal baru.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const formatTanggal = (dateStr) => {
-    const d = new Date(dateStr);
+    const d = parseDateSafe(dateStr);
     return {
       tanggal: String(d.getDate()).padStart(2, '0'),
       bulan: BULAN_SINGKAT[d.getMonth()],
@@ -157,7 +213,7 @@ export default function JadwalKader() {
             Ruang Kerja Kader
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold mt-3">
-            Selamat datang, Ibu Sari!
+            Selamat datang, {user?.nama_lengkap || user?.nama || 'Kader'}!
           </h2>
           <p className="text-sm text-teal-100 mt-2 leading-relaxed">
             Kelola jadwal pelayanan dan pantau kegiatan Posyandu Melati dari satu tempat.
@@ -179,6 +235,24 @@ export default function JadwalKader() {
         {/* Ilustrasi Kalender */}
         <PosyanduIllustration className="hidden md:block absolute right-36 -top-8 w-64 opacity-90" />
       </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer shrink-0"
+          >
+            <RefreshCw size={13} />
+            <span>Muat ulang</span>
+          </button>
+        </div>
+      )}
 
       {/* 3 Kartu Ringkasan */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
@@ -250,14 +324,19 @@ export default function JadwalKader() {
           </div>
         </div>
 
-        {filteredJadwal.length === 0 ? (
+        {loading ? (
+          <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-2">
+            <Loader2 size={28} className="animate-spin text-teal-700" />
+            <p className="text-sm">Memuat jadwal Posyandu...</p>
+          </div>
+        ) : filteredJadwal.length === 0 ? (
           <div className="p-12 text-center">
             <Calendar size={36} className="mx-auto text-slate-300 mb-3" />
             <p className="text-sm font-semibold text-slate-700">
               Belum ada jadwal kegiatan
             </p>
             <p className="text-xs text-slate-500 mt-1">
-              Klik tombol "+ Tambah Jadwal" untuk menambahkan kegiatan pada bulan{' '}
+              Klik tombol &quot;+ Tambah Jadwal&quot; untuk menambahkan kegiatan pada bulan{' '}
               {BULAN_ID[bulanAktif]} {tahunAktif}.
             </p>
           </div>
@@ -483,10 +562,11 @@ export default function JadwalKader() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold cursor-pointer"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:bg-teal-400 text-white text-sm font-semibold cursor-pointer"
                 >
                   <Check size={16} />
-                  <span>Simpan Jadwal</span>
+                  <span>{isSubmitting ? 'Menyimpan...' : 'Simpan Jadwal'}</span>
                 </button>
               </div>
             </form>

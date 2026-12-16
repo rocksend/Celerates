@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { HeartPulse, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { HeartPulse, AlertCircle, CheckCircle2 } from 'lucide-react';
 import PosyanduIllustration from '../components/PosyanduIllustration';
+import { api } from '../services/api';
+
 export default function Register() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     nama: '',
     email: '',
+    nik: '',
+    no_telepon: '',
+    alamat: '',
     password: '',
     confirmPassword: '',
   });
@@ -18,13 +23,17 @@ export default function Register() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
 
     if (!form.nama.trim() || !form.email.trim() || !form.password) {
       setError('Semua kolom wajib diisi.');
+      return;
+    }
+    if (!/^\d{16}$/.test(form.nik)) {
+      setError('NIK harus terdiri dari 16 digit angka.');
       return;
     }
     if (form.password.length < 8) {
@@ -37,48 +46,58 @@ export default function Register() {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await api.register({
+        nama_lengkap: form.nama.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        no_telepon: form.no_telepon.trim(),
+        alamat: form.alamat.trim(),
+      });
       setSuccess('Akun warga berhasil dibuat! Mengalihkan ke halaman masuk...');
       setTimeout(() => navigate('/masuk'), 1200);
-    }, 600);
+    } catch (err) {
+      setError(err.message || 'Gagal mendaftarkan akun. Silakan coba lagi.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen flex bg-slate-50">
-     {/* Kolom Kiri: Banner Posyandu */}
-<div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-[#0B3B38] via-[#0F5D56] to-[#0D7D6D] text-white p-12 flex-col justify-between">
-  <div className="relative z-10 flex items-center gap-3">
-    <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
-      <HeartPulse size={22} />
-    </div>
-    <div>
-      <h1 className="font-bold text-base leading-tight">SIM-Posyandu</h1>
-      <p className="text-xs text-teal-200">Desa Sukamaju</p>
-    </div>
-  </div>
+      {/* Kolom Kiri: Banner Posyandu */}
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-[#0B3B38] via-[#0F5D56] to-[#0D7D6D] text-white p-12 flex-col justify-between">
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
+            <HeartPulse size={22} />
+          </div>
+          <div>
+            <h1 className="font-bold text-base leading-tight">SIM-Posyandu</h1>
+            <p className="text-xs text-teal-200">Desa Sukamaju</p>
+          </div>
+        </div>
 
-  <div className="relative z-10 max-w-md space-y-4">
-    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-xs font-medium tracking-wide">
-      <HeartPulse size={14} />
-      Posyandu Melati
-    </span>
-    <h2 className="text-4xl font-bold leading-tight">
-      Layanan Posyandu, lebih dekat dengan keluarga.
-    </h2>
-    <p className="text-teal-100/90 text-base leading-relaxed">
-      Temukan jadwal kegiatan, catat pelayanan ibu dan anak, dan terhubung
-      dengan kader Desa Sukamaju.
-    </p>
-  </div>
+        <div className="relative z-10 max-w-md space-y-4">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-xs font-medium tracking-wide">
+            <HeartPulse size={14} />
+            Posyandu Melati
+          </span>
+          <h2 className="text-4xl font-bold leading-tight">
+            Layanan Posyandu, lebih dekat dengan keluarga.
+          </h2>
+          <p className="text-teal-100/90 text-base leading-relaxed">
+            Temukan jadwal kegiatan, catat pelayanan ibu dan anak, dan terhubung
+            dengan kader Desa Sukamaju.
+          </p>
+        </div>
 
-  <p className="relative z-10 text-xs text-teal-200/90">
-    SIM-Posyandu · Desa Sukamaju
-  </p>
+        <p className="relative z-10 text-xs text-teal-200/90">
+          SIM-Posyandu · Desa Sukamaju
+        </p>
 
-  {/* Ilustrasi Kalender di Kanan Bawah */}
-  <PosyanduIllustration className="absolute -right-6 -bottom-4 w-88 opacity-95" />
-</div>
+        {/* Ilustrasi Kalender di Kanan Bawah */}
+        <PosyanduIllustration className="absolute -right-6 -bottom-4 w-88 opacity-95" />
+      </div>
 
       {/* Kolom Kanan: Form Registrasi */}
       <div className="flex-1 flex items-center justify-center p-8">
@@ -125,6 +144,38 @@ export default function Register() {
               />
             </div>
 
+            {/* Nomor Induk Kependudukan */}
+            <div>
+              <label
+                htmlFor="nik"
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
+                Nomor Induk Kependudukan (NIK)
+              </label>
+
+              <input
+                id="nik"
+                type="text"
+                name="nik"
+                inputMode="numeric"
+                maxLength={16}
+                value={form.nik}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    nik: e.target.value.replace(/\D/g, '').slice(0, 16),
+                  }))
+                }
+                placeholder="Masukkan 16 digit NIK"
+                required
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+              />
+
+              <p className="text-xs text-slate-400 mt-1">
+                Masukkan NIK sesuai KTP atau Kartu Keluarga.
+              </p>
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Alamat email
@@ -137,6 +188,35 @@ export default function Register() {
                 placeholder="nama@contoh.com"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Nomor telepon
+                </label>
+                <input
+                  type="text"
+                  name="no_telepon"
+                  value={form.no_telepon}
+                  onChange={handleChange}
+                  placeholder="08xxxxxxxxxx"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Alamat
+                </label>
+                <input
+                  type="text"
+                  name="alamat"
+                  value={form.alamat}
+                  onChange={handleChange}
+                  placeholder="RT/RW Desa Sukamaju"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                />
+              </div>
             </div>
 
             <div>
@@ -186,15 +266,6 @@ export default function Register() {
             <p className="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">
               Untuk kader: akun dibuat oleh pengelola pusat. Tidak perlu mendaftar.
             </p>
-            <div className="pt-1">
-              <Link
-                to="/kader/jadwal"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
-              >
-                <ArrowLeft size={14} />
-                <span>Kembali ke dasbor</span>
-              </Link>
-            </div>
           </div>
         </div>
       </div>
