@@ -9,9 +9,13 @@ export default function Register() {
   const [form, setForm] = useState({
     nama: '',
     email: '',
+<<<<<<< HEAD
     nik: '',
     no_telepon: '',
     alamat: '',
+=======
+    NIK: '',
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
     password: '',
     confirmPassword: '',
   });
@@ -33,8 +37,13 @@ export default function Register() {
       return;
     }
     if (!/^\d{16}$/.test(form.nik)) {
+<<<<<<< HEAD
       setError('NIK harus terdiri dari 16 digit angka.');
       return;
+=======
+    setError('NIK harus terdiri dari 16 digit angka.');
+    return;
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
     }
     if (form.password.length < 8) {
       setError('Kata sandi minimal 8 karakter.');
@@ -143,7 +152,6 @@ export default function Register() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               />
             </div>
-
             {/* Nomor Induk Kependudukan */}
             <div>
               <label
@@ -153,6 +161,18 @@ export default function Register() {
                 Nomor Induk Kependudukan (NIK)
               </label>
 
+<<<<<<< HEAD
+            {/* Nomor Induk Kependudukan */}
+            <div>
+              <label
+                htmlFor="nik"
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
+                Nomor Induk Kependudukan (NIK)
+              </label>
+
+=======
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
               <input
                 id="nik"
                 type="text"
@@ -175,7 +195,10 @@ export default function Register() {
                 Masukkan NIK sesuai KTP atau Kartu Keluarga.
               </p>
             </div>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Alamat email

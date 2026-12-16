@@ -10,6 +10,7 @@ import KeluhanKader from './pages/KeluhanKader';
 import DasborWarga from './pages/DasborWarga';
 import JadwalWarga from './pages/JadwalWarga';
 import DataAnakWarga from './pages/DataAnakWarga';
+<<<<<<< HEAD
 
 function getInitials(name) {
   const parts = String(name || 'U').trim().split(/\s+/);
@@ -31,6 +32,8 @@ function normalizeUser(raw) {
       raw.subtitle || (raw.role === 'kader' ? 'Kader Posyandu' : 'Warga'),
   };
 }
+=======
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 
 export default function App() {
   // Simpan sesi user di localStorage agar tidak hilang saat halaman di-refresh
@@ -114,6 +117,13 @@ export default function App() {
             path="/warga/data-anak"
             element={<DataAnakWarga user={user} />}
           />
+          <Route path="/warga/jadwal" element={<JadwalWarga />} />
+          <Route path="/warga/dasbor" element={<DasborWarga />} />
+          <Route
+            path="/warga/data-anak"
+            element={<DataAnakWarga user={user} />}
+          />
+
           <Route path="/warga/jadwal" element={<JadwalWarga />} />
         </Route>
 

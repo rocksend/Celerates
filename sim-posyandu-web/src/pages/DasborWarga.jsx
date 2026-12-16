@@ -375,6 +375,7 @@ export default function DasborWarga({ user, onUserUpdate }) {
             </form>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-4 text-sm flex-1">
+<<<<<<< HEAD
               {/* Nama Lengkap */}
               <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
                 <p className="text-xs font-medium text-slate-500">Nama lengkap</p>
@@ -414,7 +415,53 @@ export default function DasborWarga({ user, onUserUpdate }) {
                   )}
                 </p>
               </div>
+=======
+
+            {/* Nama Lengkap */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Nama lengkap
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
+                {profil.nama_lengkap}
+              </p>
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
             </div>
+
+            {/* Nomor Telepon */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Nomor telepon
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
+                {profil.no_telepon || (
+                  <span className="text-slate-400 font-normal italic">
+                    Belum diisi
+                  </span>
+                )}
+              </p>
+            </div>
+
+            {/* Alamat Email */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Alamat email
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-all">
+                {profil.email}
+              </p>
+            </div>
+
+            {/* Alamat Domisili */}
+            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
+              <p className="text-xs font-medium text-slate-500">
+                Alamat
+              </p>
+              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
+                {profil.alamat}
+              </p>
+            </div>
+          </div>
           )}
         </div>
       </div>

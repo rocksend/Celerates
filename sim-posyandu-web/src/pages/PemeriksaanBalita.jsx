@@ -36,8 +36,13 @@ const createInitialForm = () => ({
   posisi_ukur: '',
   berat_badan: '',
   tinggi_badan: '',
+<<<<<<< HEAD
   catatan: '',
 });
+=======
+  catatan_konsultasi: '',
+};
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 
 export default function PemeriksaanBalita({ user }) {
   const [form, setForm] = useState(createInitialForm);
@@ -426,7 +431,13 @@ export default function PemeriksaanBalita({ user }) {
               </div>
             </div>
           </div>
+          {/* Catatan Konsultasi Kader */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
+              Hasil konsultasi dengan kader
+            </label>
 
+<<<<<<< HEAD
           {/* Catatan Konsultasi Kader */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-slate-700">
@@ -436,6 +447,11 @@ export default function PemeriksaanBalita({ user }) {
             <textarea
               name="catatan"
               value={form.catatan}
+=======
+            <textarea
+              name="catatan_konsultasi"
+              value={form.catatan_konsultasi}
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
               onChange={handleChange}
               rows={4}
               placeholder="Tuliskan hasil konsultasi atau saran untuk orang tua balita..."
@@ -446,7 +462,10 @@ export default function PemeriksaanBalita({ user }) {
               Catatan ini akan ditampilkan pada halaman Data Diri Anak milik warga.
             </p>
           </div>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
           <div className="pt-2">
             <button
               type="submit"
