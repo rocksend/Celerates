@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HeartPulse, AlertCircle, CheckCircle2 } from 'lucide-react';
 import PosyanduIllustration from '../components/PosyanduIllustration';
+import logoSimpati from '../assets/logo-simpati.jpg';
 import { api } from '../services/api';
 
 export default function Register() {
@@ -9,13 +10,9 @@ export default function Register() {
   const [form, setForm] = useState({
     nama: '',
     email: '',
-<<<<<<< HEAD
     nik: '',
     no_telepon: '',
     alamat: '',
-=======
-    NIK: '',
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
     password: '',
     confirmPassword: '',
   });
@@ -37,13 +34,8 @@ export default function Register() {
       return;
     }
     if (!/^\d{16}$/.test(form.nik)) {
-<<<<<<< HEAD
       setError('NIK harus terdiri dari 16 digit angka.');
       return;
-=======
-    setError('NIK harus terdiri dari 16 digit angka.');
-    return;
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
     }
     if (form.password.length < 8) {
       setError('Kata sandi minimal 8 karakter.');
@@ -77,11 +69,15 @@ export default function Register() {
       {/* Kolom Kiri: Banner Posyandu */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-[#0B3B38] via-[#0F5D56] to-[#0D7D6D] text-white p-12 flex-col justify-between">
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
-            <HeartPulse size={22} />
+          <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden shadow-xs shrink-0">
+            <img
+              src={logoSimpati}
+              alt="Logo SIMPATI"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
-            <h1 className="font-bold text-base leading-tight">SIM-Posyandu</h1>
+            <h1 className="font-bold text-base leading-tight">SIMPATI</h1>
             <p className="text-xs text-teal-200">Desa Sukamaju</p>
           </div>
         </div>
@@ -101,7 +97,7 @@ export default function Register() {
         </div>
 
         <p className="relative z-10 text-xs text-teal-200/90">
-          SIM-Posyandu · Desa Sukamaju
+          SIMPATI · Desa Sukamaju
         </p>
 
         {/* Ilustrasi Kalender di Kanan Bawah */}
@@ -161,18 +157,6 @@ export default function Register() {
                 Nomor Induk Kependudukan (NIK)
               </label>
 
-<<<<<<< HEAD
-            {/* Nomor Induk Kependudukan */}
-            <div>
-              <label
-                htmlFor="nik"
-                className="block text-sm font-medium text-slate-700 mb-1.5"
-              >
-                Nomor Induk Kependudukan (NIK)
-              </label>
-
-=======
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
               <input
                 id="nik"
                 type="text"
@@ -195,10 +179,6 @@ export default function Register() {
                 Masukkan NIK sesuai KTP atau Kartu Keluarga.
               </p>
             </div>
-<<<<<<< HEAD
-
-=======
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Alamat email

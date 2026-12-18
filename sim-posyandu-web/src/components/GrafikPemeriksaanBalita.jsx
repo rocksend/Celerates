@@ -56,13 +56,7 @@ export default function GrafikPemeriksaanBalita({
   }, [pemeriksaanList, bulanAktif, tahunAktif]);
 
   const dataTampil =
-<<<<<<< HEAD
     modeLaporan || scope === 'bulan' ? dataBulanIni : pemeriksaanList;
-=======
-  modeLaporan || scope === 'bulan'
-    ? dataBulanIni
-    : pemeriksaanList;
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 
   const stats = useMemo(() => {
     if (dataTampil.length === 0) {
@@ -132,15 +126,9 @@ export default function GrafikPemeriksaanBalita({
   }, [dataTampil.length, distribusiStatus, donutCircumference]);
 
   const periodeText =
-<<<<<<< HEAD
     modeLaporan || scope === 'bulan'
       ? `${bulanLabel} ${tahunAktif}`
       : 'Semua Periode';
-=======
-  modeLaporan || scope === 'bulan'
-    ? `${bulanLabel} ${tahunAktif}`
-    : 'Semua Periode';
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 
   return (
     <section aria-label="Grafik Pemeriksaan Balita" className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
@@ -238,7 +226,6 @@ export default function GrafikPemeriksaanBalita({
                     Arahkan kursor ke batang grafik untuk melihat detail balita.
                   </span>
                   {!modeLaporan && (
-<<<<<<< HEAD
                     <button
                       type="button"
                       onClick={() => setScope(scope === 'bulan' ? 'semua' : 'bulan')}
@@ -247,16 +234,6 @@ export default function GrafikPemeriksaanBalita({
                       {scope === 'bulan' ? 'Lihat semua periode' : 'Filter bulan aktif'}
                     </button>
                   )}
-=======
-                  <button
-                    type="button"
-                    onClick={() => setScope(scope === 'bulan' ? 'semua' : 'bulan')}
-                    className="font-semibold text-teal-700 hover:text-teal-800 cursor-pointer"
-                  >
-                    {scope === 'bulan' ? 'Lihat semua periode' : 'Filter bulan aktif'}
-                  </button>
-                )}
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
                 </>
               )}
             </div>
@@ -356,7 +333,6 @@ export default function GrafikPemeriksaanBalita({
             </div>
           </div>
 
-<<<<<<< HEAD
           {!modeLaporan && (
             <Link
               to="/kader/pemeriksaan"
@@ -366,17 +342,6 @@ export default function GrafikPemeriksaanBalita({
               <ArrowRight size={14} />
             </Link>
           )}
-=======
-         {!modeLaporan && (
-          <Link
-            to="/kader/pemeriksaan"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800 shrink-0"
-          >
-            <span>Catat baru</span>
-            <ArrowRight size={14} />
-          </Link>
-        )}
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
         </div>
 
         <div className="flex-1 flex flex-col sm:flex-row items-center gap-6 py-2">

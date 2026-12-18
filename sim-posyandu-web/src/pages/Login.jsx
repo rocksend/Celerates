@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HeartPulse, ArrowRight, AlertCircle } from 'lucide-react';
 import PosyanduIllustration from '../components/PosyanduIllustration';
+import logoSimpati from '../assets/logo-simpati.jpg';
 import { api } from '../services/api';
 
 export default function Login({ onLogin }) {
@@ -40,11 +41,15 @@ export default function Login({ onLogin }) {
       {/* Kolom Kiri: Banner Posyandu */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-[#0B3B38] via-[#0F5D56] to-[#0D7D6D] text-white p-12 flex-col justify-between">
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
-            <HeartPulse size={22} />
+          <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden shadow-xs shrink-0">
+            <img
+              src={logoSimpati}
+              alt="Logo SIMPATI"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
-            <h1 className="font-bold text-base leading-tight">SIM-Posyandu</h1>
+            <h1 className="font-bold text-base leading-tight">SIMPATI</h1>
             <p className="text-xs text-teal-200">Desa Sukamaju</p>
           </div>
         </div>
@@ -64,7 +69,7 @@ export default function Login({ onLogin }) {
         </div>
 
         <p className="relative z-10 text-xs text-teal-200/90">
-          SIM-Posyandu · Desa Sukamaju
+          SIMPATI · Desa Sukamaju
         </p>
 
         {/* Ilustrasi Kalender di Kanan Bawah */}

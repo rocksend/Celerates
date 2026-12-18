@@ -10,11 +10,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from 'lucide-react';
-<<<<<<< HEAD
 import { api } from '../services/api';
-=======
-import { initialJadwal, getPemeriksaanList } from '../data/mockData';
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 import GrafikPemeriksaanBalita from '../components/GrafikPemeriksaanBalita';
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
@@ -158,7 +154,6 @@ export default function LaporanPosyandu() {
     URL.revokeObjectURL(url);
   };
 
-<<<<<<< HEAD
   // Ekspor dokumen laporan PDF
   const handleExportPDF = () => {
     const doc = new jsPDF({
@@ -174,7 +169,7 @@ export default function LaporanPosyandu() {
     doc.setProperties({
       title: `Laporan Posyandu - ${periode}`,
       subject: 'Laporan Pemeriksaan Kesehatan Balita',
-      author: 'SIM-Posyandu',
+      author: 'SIMPATI',
     });
 
     // Kop laporan
@@ -448,7 +443,7 @@ export default function LaporanPosyandu() {
       doc.setTextColor(100, 100, 100);
 
       doc.text(
-        `SIM-Posyandu | Halaman ${i} dari ${totalHalaman}`,
+        `SIMPATI | Halaman ${i} dari ${totalHalaman}`,
         pageWidth / 2,
         288,
         { align: 'center' }
@@ -478,351 +473,6 @@ export default function LaporanPosyandu() {
 
     return 'bg-slate-50 text-slate-600 border-slate-200';
   };
-=======
-  // Ekspor ke PDF (Print Dialog Browser)
-  // Ekspor dokumen laporan PDF
-const handleExportPDF = () => {
-  const doc = new jsPDF({
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'a4',
-  });
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const periode = `${BULAN_ID[bulanAktif]} ${tahunAktif}`;
-
-  // Identitas dokumen
-  doc.setProperties({
-    title: `Laporan Posyandu - ${periode}`,
-    subject: 'Laporan Pemeriksaan Kesehatan Balita',
-    author: 'SIM-Posyandu',
-  });
-
-  // Kop laporan
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.setTextColor(0, 0, 0);
-
-  doc.text('POSYANDU MELATI', pageWidth / 2, 17, {
-    align: 'center',
-  });
-
-  doc.setFontSize(11);
-  doc.text('DESA SUKAMAJU', pageWidth / 2, 23, {
-    align: 'center',
-  });
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-
-  doc.text(
-    'Sistem Informasi Pelayanan Posyandu',
-    pageWidth / 2,
-    29,
-    { align: 'center' }
-  );
-
-  // Garis kop dokumen
-  doc.setLineWidth(0.6);
-  doc.line(14, 34, pageWidth - 14, 34);
-
-  doc.setLineWidth(0.2);
-  doc.line(14, 35.5, pageWidth - 14, 35.5);
-
-  // Judul laporan
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
-
-  doc.text(
-    'LAPORAN PEMERIKSAAN KESEHATAN BALITA',
-    pageWidth / 2,
-    45,
-    { align: 'center' }
-  );
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-
-  doc.text(`Periode: ${periode}`, 14, 56);
-
-  doc.text(
-    `Jumlah kegiatan terdaftar: ${jadwalBulanIni.length}`,
-    14,
-    62
-  );
-
-  doc.text(
-    `Jumlah pemeriksaan: ${pemeriksaanBulanIni.length}`,
-    14,
-    68
-  );
-
-  // A. Data pemeriksaan
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text('A. Data Pemeriksaan Balita', 14, 78);
-
-  const dataTabel = pemeriksaanBulanIni.map((item, index) => [
-    index + 1,
-    item.nama_balita,
-    item.nama_ibu,
-    formatTanggal(item.tanggal_pemeriksaan),
-    item.usia_bulan ?? '-',
-    item.berat_badan ?? '-',
-    item.tinggi_badan ?? '-',
-    item.status_gizi || '-',
-  ]);
-
-  autoTable(doc, {
-    startY: 83,
-
-    head: [[
-      'No.',
-      'Nama Balita',
-      'Nama Ibu',
-      'Tanggal Periksa',
-      'Usia (bln)',
-      'BB (kg)',
-      'PB/TB (cm)',
-      'Status Gizi',
-    ]],
-
-    body: dataTabel.length > 0
-      ? dataTabel
-      : [[{
-          content: 'Belum ada data pemeriksaan pada periode ini.',
-          colSpan: 8,
-          styles: { halign: 'center' },
-        }]],
-
-    theme: 'grid',
-
-    styles: {
-      font: 'helvetica',
-      fontSize: 8,
-      cellPadding: 2.5,
-      textColor: [30, 30, 30],
-      lineColor: [180, 180, 180],
-      lineWidth: 0.15,
-      overflow: 'linebreak',
-      valign: 'middle',
-    },
-
-    headStyles: {
-      fillColor: [220, 220, 220],
-      textColor: [0, 0, 0],
-      fontStyle: 'bold',
-      halign: 'center',
-    },
-
-    columnStyles: {
-      0: { halign: 'center' },
-      4: { halign: 'center' },
-      5: { halign: 'center' },
-      6: { halign: 'center' },
-    },
-
-    margin: {
-      top: 15,
-      bottom: 20,
-      left: 14,
-      right: 14,
-    },
-
-    showHead: 'everyPage',
-  });
-
-  // Menentukan posisi bagian berikutnya
-  let posisiY = doc.lastAutoTable.finalY + 12;
-
-  if (posisiY > 220) {
-    doc.addPage();
-    posisiY = 20;
-  }
-
-  // B. Ringkasan status gizi
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text('B. Ringkasan Status Gizi', 14, posisiY);
-
-  const kategoriGizi = [
-    'Normal',
-    'Gizi kurang',
-    'Malnutrisi',
-    'Berisiko gizi lebih',
-    'Gizi lebih',
-  ];
-
-  const total = pemeriksaanBulanIni.length;
-
-  const ringkasanGizi = kategoriGizi.map((status) => {
-    const jumlah = pemeriksaanBulanIni.filter(
-      (item) => item.status_gizi === status
-    ).length;
-
-    const persen =
-      total > 0
-        ? ((jumlah / total) * 100).toFixed(1)
-        : '0';
-
-    return [status, jumlah, `${persen}%`];
-  });
-
-  autoTable(doc, {
-    startY: posisiY + 5,
-
-    head: [[
-      'Status Gizi',
-      'Jumlah Pemeriksaan',
-      'Persentase',
-    ]],
-
-    body: ringkasanGizi,
-
-    theme: 'grid',
-
-    styles: {
-      fontSize: 10,
-      cellPadding: 3,
-      textColor: [30, 30, 30],
-      lineColor: [180, 180, 180],
-      lineWidth: 0.15,
-    },
-
-    headStyles: {
-      fillColor: [220, 220, 220],
-      textColor: [0, 0, 0],
-      fontStyle: 'bold',
-    },
-
-    columnStyles: {
-      1: { halign: 'center' },
-      2: { halign: 'center' },
-    },
-
-    margin: {
-      top: 15,
-      bottom: 20,
-      left: 14,
-      right: 14,
-    },
-
-    showHead: 'everyPage',
-  });
-
-  // Catatan laporan
-  posisiY = doc.lastAutoTable.finalY + 10;
-
-  if (posisiY > 235) {
-    doc.addPage();
-    posisiY = 20;
-  }
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.text('Catatan:', 14, posisiY);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-
-  const catatan = doc.splitTextToSize(
-    'Hasil skrining gizi merupakan informasi awal ' +
-    'berdasarkan estimasi pengukuran berat badan terhadap ' +
-    'panjang atau tinggi badan, bukan diagnosis medis. ' +
-    'Hasil perlu diverifikasi oleh tenaga kesehatan.',
-    pageWidth - 28
-  );
-
-  doc.text(catatan, 14, posisiY + 5);
-
-  posisiY += 5 + catatan.length * 4 + 10;
-
-  // Bagian tanda tangan
-  if (posisiY > 245) {
-    doc.addPage();
-    posisiY = 20;
-  }
-
-  const tanggalCetak = new Date().toLocaleDateString(
-    'id-ID',
-    {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }
-  );
-
-  doc.setFontSize(10);
-
-  doc.text(
-    `Sukamaju, ${tanggalCetak}`,
-    pageWidth - 50,
-    posisiY,
-    { align: 'center' }
-  );
-
-  doc.text(
-    'Kader Posyandu',
-    pageWidth - 50,
-    posisiY + 6,
-    { align: 'center' }
-  );
-
-  doc.text(
-    '(................................)',
-    pageWidth - 50,
-    posisiY + 28,
-    { align: 'center' }
-  );
-
-  // Nomor halaman
-  const totalHalaman = doc.getNumberOfPages();
-
-  for (let i = 1; i <= totalHalaman; i++) {
-    doc.setPage(i);
-
-    doc.setFontSize(8);
-    doc.setTextColor(100, 100, 100);
-
-    doc.text(
-      `SIM-Posyandu | Halaman ${i} dari ${totalHalaman}`,
-      pageWidth / 2,
-      288,
-      { align: 'center' }
-    );
-  }
-
-  // Unduh dokumen
-  doc.save(
-    `Laporan-Posyandu-${BULAN_ID[bulanAktif]}-${tahunAktif}.pdf`
-  );
-};
-
-  const getBadgeClass = (status) => {
-  const s = String(status || '').toLowerCase();
-
-  if (
-    s.includes('kurang') ||
-    s.includes('risiko')
-  ) {
-    return 'bg-amber-50 text-amber-700 border-amber-200';
-  }
-
-  if (
-    s.includes('malnutrisi') ||
-    s.includes('buruk') ||
-    s.includes('lebih')
-  ) {
-    return 'bg-rose-50 text-rose-700 border-rose-200';
-  }
-
-  if (s === 'normal') {
-    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-  }
-
-  return 'bg-slate-50 text-slate-600 border-slate-200';
-};
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 
   return (
     <div className="space-y-6">
@@ -904,10 +554,6 @@ const handleExportPDF = () => {
           </button>
         </div>
       </div>
-<<<<<<< HEAD
-
-=======
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
       {/* Grafik Pemeriksaan dan Distribusi Status Gizi */}
       <GrafikPemeriksaanBalita
         key={`${tahunAktif}-${bulanAktif}`}
@@ -917,10 +563,6 @@ const handleExportPDF = () => {
         bulanLabel={BULAN_ID[bulanAktif]}
         modeLaporan
       />
-<<<<<<< HEAD
-
-=======
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
       {/* Tabel Catatan Kesehatan Balita */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div className="p-6 border-b border-slate-100">

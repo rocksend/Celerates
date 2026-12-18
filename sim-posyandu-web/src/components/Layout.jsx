@@ -5,15 +5,10 @@ import {
   FileText,
   MessageSquare,
   LayoutDashboard,
-  HeartPulse,
   LogOut,
-<<<<<<< HEAD
   Baby,
-=======
-  Repeat,
-  Baby
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 } from 'lucide-react';
+import logoSimpati from '../assets/logo-simpati.jpg';
 
 export default function Layout({ user, onLogout }) {
   const navigate = useNavigate();
@@ -26,7 +21,6 @@ export default function Layout({ user, onLogout }) {
   ];
 
   const wargaMenus = [
-<<<<<<< HEAD
     {
       name: 'Dasbor Warga',
       path: '/warga/dasbor',
@@ -43,24 +37,6 @@ export default function Layout({ user, onLogout }) {
       icon: Calendar,
     },
   ];
-=======
-  {
-    name: 'Dasbor Warga',
-    path: '/warga/dasbor',
-    icon: LayoutDashboard,
-  },
-  {
-    name: 'Data Diri Anak',
-    path: '/warga/data-anak',
-    icon: Baby,
-  },
-  {
-    name: 'Jadwal Posyandu',
-    path: '/warga/jadwal',
-    icon: Calendar,
-  },
-];
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
 
   const role = user?.role || 'warga';
   const menus = role === 'kader' ? kaderMenus : wargaMenus;
@@ -80,16 +56,18 @@ export default function Layout({ user, onLogout }) {
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-800">
       {/* SIDEBAR */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0">
-        <div>
+      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 sticky top-0 h-screen">
+        <div className="flex-1 overflow-y-auto min-h-0">
           {/* Brand Logo */}
           <div className="h-16 px-6 flex items-center gap-3 border-b border-slate-100">
-            <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
-              <HeartPulse size={20} />
-            </div>
+            <img
+              src={logoSimpati}
+              alt="Logo SIMPATI"
+              className="w-9 h-9 rounded-xl object-contain bg-white border border-slate-100 p-0.5 shrink-0"
+            />
             <div>
               <h1 className="font-bold text-sm text-slate-900 leading-tight">
-                SIM-Posyandu
+                SIMPATI
               </h1>
               <p className="text-xs text-slate-500">Desa Sukamaju</p>
             </div>
@@ -133,7 +111,7 @@ export default function Layout({ user, onLogout }) {
         </div>
 
         {/* Bagian Bawah Sidebar */}
-        <div className="p-4 border-t border-slate-100 space-y-3">
+        <div className="p-4 border-t border-slate-100 space-y-3 shrink-0 bg-white">
           {/* Profil User */}
           <div className="flex items-center justify-between px-2 pt-1">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -188,7 +166,7 @@ export default function Layout({ user, onLogout }) {
 
         {/* Footer */}
         <footer className="px-6 py-4 border-t border-slate-200 bg-white text-xs text-slate-400 flex justify-between">
-          <span>SIM-Posyandu · Pencatatan pelayanan ibu dan anak</span>
+          <span>SIMPATI · Pencatatan pelayanan ibu dan anak</span>
           <span>Posyandu Melati, Desa Sukamaju</span>
         </footer>
       </div>

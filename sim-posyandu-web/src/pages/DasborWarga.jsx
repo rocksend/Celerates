@@ -14,9 +14,9 @@ import {
   X,
   Loader2,
   RefreshCw,
+  MapPin,
 } from 'lucide-react';
 import { api } from '../services/api';
-import PosyanduIllustration from '../components/PosyanduIllustration';
 
 const BULAN_SINGKAT = [
   'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -179,21 +179,37 @@ export default function DasborWarga({ user, onUserUpdate }) {
       )}
 
       {/* Banner Sambutan Warga */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0C4A46] via-[#0E6A61] to-[#0D8273] text-white p-6 shadow-sm">
-        <div className="relative z-10 max-w-xl">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wider uppercase">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
-            Layanan Warga
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold mt-3">
-            Selamat datang, {profil.nama_lengkap}!
-          </h2>
-          <p className="text-sm text-teal-100 mt-2 leading-relaxed">
-            Pantau jadwal pelayanan Posyandu, perbarui data diri, serta
-            sampaikan pertanyaan atau keluhan kepada kader.
-          </p>
+      <div className="relative overflow-hidden rounded-2xl border border-[#B2EFE0] bg-gradient-to-r from-[#F0FDF9] via-[#E5FCF5] to-[#D6FAF0] p-6 sm:p-8 shadow-xs">
+        <div className="pointer-events-none absolute -right-10 -top-24 w-72 h-72 rounded-full border border-[#9EEAD7]/70" />
+        <div className="pointer-events-none absolute -right-20 -top-12 w-[420px] h-[420px] rounded-full border border-[#9EEAD7]/50" />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#CEFAEE] border border-[#9DEBD7] text-[#0F766E] text-[11px] font-bold tracking-wider uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488]" />
+              RUANG KERJA WARGA
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#162334] mt-3.5 tracking-tight">
+              Selamat datang, {profil.nama_lengkap}!
+            </h2>
+            <p className="text-sm text-[#4A5D70] mt-2.5 leading-relaxed">
+              Lihat jadwal terbaru, kelola data diri, dan sampaikan keluhan kepada
+              kader Posyandu.
+            </p>
+          </div>
+
+          <div className="bg-white/95 border border-[#CBEFE5] rounded-2xl px-4 py-3.5 shadow-xs flex items-center gap-3.5 shrink-0 self-start md:self-center">
+            <div className="w-10 h-10 rounded-xl bg-[#D8FAF0] text-[#0F766E] flex items-center justify-center shrink-0">
+              <MapPin size={18} />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-[#162334] leading-tight">
+                Posyandu Melati
+              </p>
+              <p className="text-xs text-[#5A6C7F] mt-0.5">Desa Sukamaju</p>
+            </div>
+          </div>
         </div>
-        <PosyanduIllustration className="hidden md:block absolute right-2 -top-6 w-64 opacity-95" />
       </div>
 
       {/* Error State */}
@@ -375,7 +391,6 @@ export default function DasborWarga({ user, onUserUpdate }) {
             </form>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-4 text-sm flex-1">
-<<<<<<< HEAD
               {/* Nama Lengkap */}
               <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
                 <p className="text-xs font-medium text-slate-500">Nama lengkap</p>
@@ -415,53 +430,7 @@ export default function DasborWarga({ user, onUserUpdate }) {
                   )}
                 </p>
               </div>
-=======
-
-            {/* Nama Lengkap */}
-            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
-              <p className="text-xs font-medium text-slate-500">
-                Nama lengkap
-              </p>
-              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
-                {profil.nama_lengkap}
-              </p>
->>>>>>> 5812c20e7d6d933808e36b829669bb4fd740b585
             </div>
-
-            {/* Nomor Telepon */}
-            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
-              <p className="text-xs font-medium text-slate-500">
-                Nomor telepon
-              </p>
-              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
-                {profil.no_telepon || (
-                  <span className="text-slate-400 font-normal italic">
-                    Belum diisi
-                  </span>
-                )}
-              </p>
-            </div>
-
-            {/* Alamat Email */}
-            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
-              <p className="text-xs font-medium text-slate-500">
-                Alamat email
-              </p>
-              <p className="text-sm font-semibold text-slate-800 mt-2 break-all">
-                {profil.email}
-              </p>
-            </div>
-
-            {/* Alamat Domisili */}
-            <div className="min-w-0 min-h-[104px] bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-start">
-              <p className="text-xs font-medium text-slate-500">
-                Alamat
-              </p>
-              <p className="text-sm font-semibold text-slate-800 mt-2 break-words">
-                {profil.alamat}
-              </p>
-            </div>
-          </div>
           )}
         </div>
       </div>
